@@ -856,13 +856,16 @@ let HF=700;const HM=230;function applyMode(){}function setMode(){}function pull(
 function vHome(){
   const nx=goalSkills().filter(k=>!mine(k)).slice(0,4);
   const allC=IDS.filter(i=>N[i].type==='content');
-  const gapCs=allC.filter(i=>skOf(i).some(s=>nx.includes(s))).slice(0,4);
-  const hotC=[...allC].sort((a,b)=>N[b].cnt-N[a].cnt).slice(0,4);
-  const microC=allC.filter(i=>N[i].ct==='마이크로러닝').slice(0,4);
+  const gapAll=allC.filter(i=>skOf(i).some(s=>nx.includes(s)));
+  const hotAll=[...allC].sort((a,b)=>N[b].cnt-N[a].cnt);
+  const microAll=allC.filter(i=>N[i].ct==='마이크로러닝');
   const contC=Object.keys(ST.prog);
   const hot=IDS.filter(i=>N[i].type==='skill').sort((a,b)=>N[b].cnt-N[a].cnt).slice(0,6);
   const careers=IDS.filter(i=>N[i].type==='career').slice(0,6);
   const f=feed();
+  const usedC=new Set([...contC.slice(0,2),...f.news.slice(0,2).map(x=>x.id)]);
+  const pick4=arr=>{const r=[];arr.forEach(i=>{if(r.length<4&&!usedC.has(i)){usedC.add(i);r.push(i)}});return r};
+  const hotC=pick4(hotAll),gapCs=pick4(gapAll),microC=pick4(microAll);
   const fs0=fadeSk(),fk=fs0[0],fc=fk&&revC(fk);
   const banner=(!ST.nbx&&fk&&fc)?`<div class="nbar" data-tag="신규"><span class="nic"><svg viewBox="0 0 24 24"><path d="M13 3 5 13.500h6L10 21l8-10.500h-6z"/></svg></span><b>${N[fk].name} 스킬이 ${ME.days[fk]}일째 흐려지고 있어요</b><span class="ns">15분 복습으로 다시 켜요</span><button class="nl" data-learn="${fc}" data-for="${fk}">복습하기 ›</button><button class="nx" data-nbx aria-label="닫기">✕</button></div>`:'';
   $('pg').innerHTML=`${banner}<div class="sec"><div class="sechd"><h2 class="t">내 갤럭시</h2><small>${GOALN()} 기준 · 목표까지 ${remain()}pt</small></div>
