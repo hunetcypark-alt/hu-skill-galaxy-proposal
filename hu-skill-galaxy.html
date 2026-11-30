@@ -1,0 +1,1453 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HU 스킬 갤럭시 · 탐색형 시안</title>
+<style>
+:root{--bg:#000;--card:#0c0c0e;--bd:#2a2a2f;--bd2:#3a3a41;--ink:#ececee;--ink2:#a0a0a8;--ink3:#6c6c75;--panel:#0c0c0e;
+  --skill:#ffc342;--content:#f66570;--career:#3182f6;--holo:linear-gradient(120deg,#7c5cff,#27d3ff,#ff5fcf,#ffb86b,#7c5cff);
+  font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#000;overflow:hidden;color:var(--ink);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.stage{-webkit-user-select:none;user-select:none;position:fixed;inset:0;background:#000;overflow:hidden;cursor:grab;touch-action:none;perspective:1400px;perspective-origin:50% 50%}
+.stage.drag{cursor:grabbing}
+#amb{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+#amb i{position:absolute;border-radius:50%;opacity:.9}
+#amb i:nth-child(1){right:-8%;top:-20%;width:52vw;height:52vw;background:radial-gradient(circle,rgba(160,115,255,.2),transparent 64%)}
+#amb i:nth-child(2){left:-10%;bottom:-22%;width:44vw;height:44vw;background:radial-gradient(circle,rgba(40,190,255,.07),transparent 65%);}
+#amb i:nth-child(3){left:38%;top:30%;width:30vw;height:30vw;background:radial-gradient(circle,rgba(255,120,200,.03),transparent 65%);}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(4vw,3vh) scale(1.12)}}
+
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#cvE{z-index:1}
+#cvP{z-index:3}
+#tiles{position:absolute;inset:0;z-index:2}
+#bglow{position:absolute;left:50%;bottom:-22vh;width:76vw;height:44vh;transform:translateX(-50%);z-index:4;pointer-events:none;background:radial-gradient(ellipse at 50% 100%,rgba(150,120,255,.13),rgba(80,160,255,.04) 45%,transparent 72%)}
+#vg{position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse 46% 56% at var(--vx,50%) 50%,rgba(255,255,255,.035),transparent 70%),radial-gradient(ellipse 78% 82% at var(--vx,50%) 50%,transparent 30%,rgba(0,0,0,.55) 66%,rgba(0,0,0,.94) 100%);transition:background .3s}
+.cd.X{width:176px;height:46px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:500;color:#cfcfcf;background:rgba(40,40,44,.7)}
+.cd.X span{color:#fff;font-weight:700}
+.cd.X{flex-direction:row!important;flex-wrap:nowrap!important;white-space:nowrap;padding:0 18px!important}.cd.X em{font-style:normal;display:block}.cd.X::before{display:none}
+.cd.X i{width:8px;height:8px;border-radius:50%;flex:none}
+
+.intro .cd{transition:width .4s cubic-bezier(.16,1,.3,1),height .4s cubic-bezier(.16,1,.3,1),transform .22s ease,background .22s,box-shadow .22s!important}
+body.intro .cd{overflow:hidden}
+body.intro .tl:not(.ctr) .cd .t,body.intro .tl:not(.ctr) .cd .sb,body.intro .tl:not(.ctr) .cd .mc{white-space:nowrap;animation:txin .3s ease .16s both}
+@keyframes txin{from{opacity:0}to{opacity:1}}
+body.intro .tl.new .in{animation-duration:.18s!important;animation-delay:0s!important}
+body.intro .tl[data-lod="3"] .cd{animation:tw 1.7s ease-in-out infinite}
+body.intro .tl:nth-child(3n) .cd{animation-delay:-.5s}body.intro .tl:nth-child(3n+1) .cd{animation-delay:-1.1s}
+@keyframes tw{0%,100%{filter:brightness(.85)}50%{filter:brightness(1.9)}}
+.tl .cd{animation:bob 6.4s ease-in-out infinite}
+.tl:nth-child(3n) .cd{animation-duration:7.8s;animation-delay:-2s}.tl:nth-child(3n+1) .cd{animation-duration:5.6s;animation-delay:-3.4s}.tl:nth-child(5n) .cd{animation-duration:8.6s;animation-delay:-5s}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -1px}}
+@media (prefers-reduced-motion:reduce){.tl .cd{animation:none!important}}
+.tl.pc .cd{box-shadow:inset 0 0 0 1px rgba(255,233,168,.85),0 0 18px -8px rgba(255,233,168,.45)!important}
+.cir#bLines.off{opacity:.55}.cir#bLines.off::after{content:'';position:absolute;width:20px;height:1.6px;background:#e8e8ea;transform:rotate(-45deg);border-radius:1px}.cir#bLines{position:relative}
+body.frz #tiles{pointer-events:none}
+body.lock .stage,body.lock .top,body.lock .nav,body.lock .bl,body.lock .br,body.lock .lgc,body.lock .lp,body.lock .spb,body.lock #recent,body.lock #banner{pointer-events:none!important}
+body.lock .top *,body.lock .nav *,body.lock .bl *,body.lock .br *,body.lock .lgc *,body.lock .lp *,body.lock .spb *,body.lock #recent *{pointer-events:none!important}
+body.spot .tl:hover .cd{transform:none!important}
+body.spot .tl:hover .cd .gl,body.spot .tl:hover .cd .rg{opacity:0!important}
+body.spot .tl:not(.ux):not(.sel):not(.pc):hover .cd{box-shadow:inset 0 0 0 1px rgba(255,255,255,.085),0 10px 26px rgba(0,0,0,.4)!important}
+body.spot .tl:not(.ux):not(.sel):not(.pc):hover .cd .gl,body.spot .tl:not(.ux):not(.sel):not(.pc):hover .cd .rg{opacity:0!important}
+.lgc{position:absolute;right:18px;bottom:68px;z-index:5;width:224px;border-radius:18px;background:#151517;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09),0 12px 30px rgba(0,0,0,.55);overflow:hidden}
+.pnl .lgc:not(.closed){right:122px;bottom:22px;z-index:20}   /* 상세 패널이 열려 있어도, 펼치면 알약이 있던 자리에서 위로 패널 위에 가장 위에 나타난다 */
+.lgh{display:flex;align-items:center;gap:8px;width:100%;height:40px;padding:0 14px;border:0;background:transparent;color:#e2e2e6;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;text-align:left}
+.lgh span{flex:1}
+.lgh svg{width:17px;height:17px;fill:none;stroke:#9a9aa2;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.lgh .chv{transition:transform .2s}.lgc.closed .lgh .chv{transform:rotate(180deg)}
+.lgb{padding:2px 16px 14px;display:grid;gap:14px;border-top:1px solid rgba(255,255,255,.06);margin-top:0;padding-top:12px}.lgc.closed .lgb{display:none}
+.lgc.closed{width:var(--zw,164px);border-radius:999px;bottom:64px}
+.lgc.closed .lgh{height:34px;padding:0 12px;gap:6px}
+.lgc.closed .lgh .inf{display:none}.lgc.closed .lgh span{text-align:center}
+.pnl .lgc.closed{right:122px;bottom:22px}   /* 상세 패널이 열렸을 때: 접힌 알약은 확대/축소 컨트롤 바로 왼쪽(같은 줄)에 둔다 */
+.gs{display:grid;gap:7px}
+.gs b{font-size:11.5px;font-weight:600;color:#8a8a92;letter-spacing:.02em}
+.lgb .lr{display:flex;align-items:center;gap:12px;font-size:12.5px;color:#c4c4ca}
+.lgb .lr i{display:block;width:36px;border-radius:2px;background:#c8c8d0}
+.lgb .lr i.p{height:2px;background:#ffe9a8}
+.lgb p{margin:0;font-size:12px;line-height:1.5;color:#a2a2aa}
+@media (max-width:760px){.lgc{display:none}}
+.vseg{position:absolute;left:50%;top:16px;transform:translateX(-50%);z-index:6;display:flex;padding:3px;border-radius:999px;background:rgba(10,10,12,.82);box-shadow:inset 0 0 0 1px var(--bd)}
+.vseg button{padding:0 14px;height:28px;border-radius:999px;font-size:12px;font-weight:600;color:var(--ink3);white-space:nowrap}
+.vseg button.on{background:#fff;color:#0b0b0d}
+.nl{display:none}
+.bgs{display:none}
+body.vnode .tl[data-lod="3"] .bgs{display:block}
+/* 노드형: 카드 대신 도형 아이콘 노드 + 이름 라벨. 선택한 카드만 카드로 열린다 */
+body.vnode .tl[data-lod="3"] .cd{background:transparent!important;box-shadow:none!important;overflow:visible}
+body.vnode .tl[data-lod="3"] .cd .ic{width:38px;height:38px}
+body.vnode .tl[data-lod="3"] .cd .ic svg{width:38px;height:38px;filter:drop-shadow(0 0 8px rgba(255,255,255,.22))}
+body.vnode .tl[data-lod="3"] .nl{display:block;position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:5px;padding:3px 9px 4px;border-radius:8px;background:rgba(8,8,10,.86);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);font-size:11.5px;font-weight:500;color:#dcdce2;white-space:nowrap;max-width:172px;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+body.vnode .tl[data-lod="3"]:hover .cd,body.vnode .tl.ux[data-lod="3"] .cd,body.vnode .tl.pc[data-lod="3"] .cd{box-shadow:none!important}
+body.vnode .tl.ux[data-lod="3"] .cd .ic svg,body.vnode .tl.pc[data-lod="3"] .cd .ic svg{filter:drop-shadow(0 0 10px rgba(255,255,255,.7))}
+body.vnode .tl.pc[data-lod="3"] .cd .ic svg{filter:drop-shadow(0 0 10px rgba(255,233,168,.8))}
+@media (max-width:760px){.vseg{top:60px}}
+/* 노드형 선택: 곰발바닥 — 카드형과 같은 평평한 어두운 면 + 얇은 선, 색은 아이콘에만 */
+.cd.P{margin-top:-27px;position:relative;display:block!important;padding:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
+.tl.sel .cd.P,.tl.sel .cd.P.E,.cd.P.E,.tl.ux .cd.P,.tl.pc .cd.P{background:transparent!important;box-shadow:none!important}
+.cd.P .gl,.cd.P .rg{display:none!important}
+.pw-ring2{position:absolute;left:50%;top:125px;width:132px;height:132px;margin:-66px 0 0 -66px;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.12);pointer-events:none}
+.pw-core{position:absolute;left:50%;top:125px;width:112px;height:112px;margin:-56px 0 0 -56px;display:block;filter:drop-shadow(0 14px 22px rgba(0,0,0,.45))}
+.pw-svg{width:100%;height:100%;display:block;overflow:visible}
+.pw-btn{position:absolute;left:50%;top:125px;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#1f1f22;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);display:grid;place-items:center;transform:translate(var(--x),var(--y));transition:background .15s}
+.pw-btn:hover{background:#2a2a2e}
+.pw-btn svg{width:16px;height:16px}
+.pw-btn em{position:absolute;right:-6px;bottom:-6px;min-width:17px;box-sizing:border-box;height:17px;padding:0 4px;border-radius:9px;background:#111113;color:#d6d6da;font-family:inherit;font-size:10.5px;font-weight:600;line-height:17px;font-style:normal;text-align:center;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+.pw-btn.on{box-shadow:inset 0 0 0 1.5px var(--dc)}
+.pw-name{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);padding:5px 13px 6px;border-radius:10px;background:rgba(8,8,10,.92);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);display:grid;gap:1px;text-align:center;white-space:nowrap;pointer-events:none}
+.pw-name b{font-size:13.5px;font-weight:600;color:#f1f1f3}
+.pw-name small{font-size:10.5px;color:#8c8c92}
+body.vnode .tl.ctr[data-lod="3"] .cd .ic svg{filter:drop-shadow(0 0 14px rgba(255,255,255,.28))}   /* 밝기 필터를 쓰면 바닥 면까지 회색으로 떠올라 배경이 보인다 — 아이콘만 따로 밝힌다 */
+body.vnode .tl.ctr[data-lod="3"] .cd .ic svg g{filter:brightness(1.35)}
+body.vnode .tl.ctr[data-lod="3"] .bgs{fill:#131315!important}
+body.vnode .tl.ctr[data-lod="3"] .nl{font-size:14px;font-weight:700;color:#fff;padding:5px 12px 6px;border-radius:10px;background:rgba(8,8,10,.92)}
+.tl.flash .cd::before{display:block!important;content:'';position:absolute;inset:-3px;border-radius:inherit;pointer-events:none;animation:flr .65s ease-out 1}
+@keyframes flr{0%{box-shadow:0 0 0 0 rgba(255,255,255,.75),0 0 0 0 rgba(255,255,255,.5);opacity:1}70%{box-shadow:0 0 0 14px rgba(255,255,255,0),0 0 46px 10px rgba(255,255,255,.28);opacity:1}100%{box-shadow:0 0 0 18px rgba(255,255,255,0),0 0 50px 12px rgba(255,255,255,0);opacity:0}}
+.tl.ux .cd{box-shadow:inset 0 0 0 1px rgba(255,255,255,.75),0 12px 26px -16px rgba(255,255,255,.4)!important;background:#2e2e32!important}
+
+
+/* 카드 — 레퍼런스 스타일: 짙은 회색 면 + 안쪽 패널 + 작은 컬러 점 */
+.tl{contain:layout style;position:absolute;left:0;top:0;width:330px;height:196px;transform-origin:50% 50%;will-change:transform;cursor:pointer;display:grid;place-items:center}
+.tl.new .in{animation:tin .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes tin{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+.tl.quick .in{animation:qin .3s ease both}
+@keyframes qin{from{opacity:0}to{opacity:1}}
+.tl .in{position:relative;display:grid;place-items:center;width:100%;height:100%}
+.cd{position:relative;border-radius:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.08),0 18px 40px rgba(0,0,0,.42);transition:transform .22s ease,background .22s,box-shadow .22s}
+.cd::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(120% 90% at 12% 0%,rgba(255,255,255,.11),transparent 55%);pointer-events:none}
+.tl:hover .cd{box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.1),0 20px 44px -18px var(--glow,rgba(255,255,255,.25))}
+.tl:hover .cd{transform:translateY(-3px)}
+.cd .hd{display:flex;align-items:center;gap:9px}
+.cd .ic{display:grid;place-items:center;width:22px;height:22px;flex:none}
+.cd .ic svg{width:22px;height:22px;display:block}
+.cd .t{font-weight:500;color:#f1f1f1;line-height:1.3;word-break:keep-all;letter-spacing:-.2px}
+.cd .pn{margin-top:12px;border-radius:15px;background:rgba(0,0,0,.30);padding:10px 14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.04)}
+.cd .pl{margin-top:10px;border-radius:12px;background:rgba(0,0,0,.38);padding:10px 13px;font-size:12.5px;color:#cdcdcd;display:flex;justify-content:space-between;align-items:center}
+.cd .pl em{font-style:normal;color:#7b7b7b;font-size:11px}
+.cd .sb{margin:9px 0 0 31px;font-size:12.5px;color:#8f8f8f}
+.cd .mc{display:inline-flex;margin:10px 0 0 19px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.1);color:#d8d8d8;font-size:11.5px;font-weight:500}
+
+.cd.R .t{font-size:21px;font-weight:600}
+.cd.L .t{font-size:17px;font-weight:600}
+.cd.M .t{font-size:14.5px}
+/* 카드 등급별 배경(크기와 안쪽 여백은 내용에 맞춰 코드에서 계산) */
+.cd{display:flex;flex-direction:column;justify-content:center}
+.cd.R{background:linear-gradient(180deg,rgba(72,72,78,.82),rgba(40,40,46,.78))}
+.cd.L{background:linear-gradient(180deg,rgba(62,62,68,.8),rgba(38,38,44,.76))}
+.cd.M{background:rgba(46,46,52,.78)}
+.cd.S{background:rgba(36,36,42,.76);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05),0 10px 22px rgba(0,0,0,.4)}
+.cd.E{background:linear-gradient(180deg,rgba(92,92,100,.9),rgba(56,56,64,.86));animation:expo .35s cubic-bezier(.2,.9,.3,1.2) both;justify-content:flex-start}
+.cd.R .t{font-size:21px;font-weight:600}.cd.L .t{font-size:17px;font-weight:600}.cd.M .t{font-size:14.5px}
+.cd.S .t{font-size:13.5px;color:#cfcfcf}
+.cd.S:not(.E) .hd{min-width:0;width:100%}
+.cd.S:not(.E) .t{min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd .sb{margin:9px 0 0 31px;font-size:12.5px;line-height:17.5px;color:#8f8f8f}
+.cd .mc{display:inline-flex;align-self:flex-start;align-items:center;height:22px;margin:10px 0 0 31px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.1);color:#d8d8d8;font-size:11.5px;font-weight:500}
+
+/* 거리에 따른 정보 단계: 0 전부 · 1 설명 숨김 · 2 제목 흐림 · 3 아이콘만 */
+.cd .t,.cd .sb,.cd .mc{transition:opacity .3s}
+.cd{transition:width .46s cubic-bezier(.22,.9,.3,1),height .46s cubic-bezier(.22,.9,.3,1),padding .46s cubic-bezier(.22,.9,.3,1),transform .22s ease,background .22s,box-shadow .22s}
+.cd .sb,.cd .mc{max-height:70px;transition:opacity .4s ease .24s,max-height .46s cubic-bezier(.22,.9,.3,1),margin .46s cubic-bezier(.22,.9,.3,1)}
+.cd .t{transition:opacity .4s ease .24s}   /* 카드가 거의 펼쳐진 뒤에 내용이 부드럽게 나타난다 */
+.tl[data-lod="1"] .sb,.tl[data-lod="1"] .mc,.tl[data-lod="2"] .sb,.tl[data-lod="2"] .mc{display:none}
+.tl[data-lod="2"] .t{opacity:.45}
+.tl[data-lod="3"] .t,.tl[data-lod="3"] .sb,.tl[data-lod="3"] .mc{opacity:0;transition:opacity .14s ease 0s,max-height .46s cubic-bezier(.22,.9,.3,1),margin .46s cubic-bezier(.22,.9,.3,1);pointer-events:none}
+/* 아이콘 상태에서도 숨은 글자가 자리를 차지하면 아이콘이 알약 밖으로 밀려나므로, 높이를 0으로 접고 제목은 한 줄로 둔다 */
+.tl[data-lod="3"] .t{white-space:nowrap}
+.tl[data-lod="3"] .sb,.tl[data-lod="3"] .mc{max-height:0!important;margin-top:0!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important;overflow:hidden;border-width:0}   /* 숨길 때도 display:none으로 툭 사라지지 않고 빠르게 흐려진다 */
+.tl[data-lod="3"] .cd{padding:0 0 0 15px!important;justify-content:center}   /* 아이콘 자리를 카드 상태와 거의 같게 둬서 펼칠 때 아이콘이 튀지 않는다 */
+body.vnode .tl[data-lod="3"] .cd{padding:0!important}
+body.vnode .tl:hover .cd{transform:none!important}   /* 노드형은 호버해도 아이콘이 위로 뜨지 않게 — 선이 닿는 자리와 어긋나 보이지 않는다 */
+body.vnode .tl[data-lod="3"] .t,body.vnode .tl[data-lod="3"] .sb,body.vnode .tl[data-lod="3"] .mc,body.vnode .tl[data-lod="3"] .cd .gl,body.vnode .tl[data-lod="3"] .cd .rg{display:none!important}
+body.vnode .tl[data-lod="3"] .cd .hd{justify-content:center;width:100%}
+.tl.dim .in{opacity:.2!important}
+/* 더보기: 다른 노드에 호버할 때도 죽어 보이지 않게, 눌러볼 수 있는 자리임을 알려준다 */
+.tl.X.dim .in{opacity:.72!important}
+.tl.X .cd{cursor:pointer}
+.tl.X:hover .in{opacity:1!important}
+.tl.X:hover .cd{background:#303034!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),0 8px 22px rgba(0,0,0,.45)!important;transform:translateY(-2px)}
+.tl.X:hover .cd em{color:#fff}
+/* 선택한 카드 — 안쪽 패널에 도메인 행(누르면 펼침/접힘) */
+@keyframes expo{from{transform:scale(.93);opacity:.85}to{transform:none;opacity:1}}
+.cd.E .pn{margin-top:12px;padding:6px 8px}
+.cd .rw{display:flex;justify-content:flex-end;align-items:center;gap:9px;width:100%;height:32px;padding:0 8px;border-radius:9px;font-size:13px;color:#a2a2a8;text-align:right;transition:background .15s,color .15s}
+.cd .rw>span{margin-right:auto}
+.cd .rw b{color:#e8e8ea;font-weight:600;font-variant-numeric:tabular-nums}
+.cd .rw b small{font-size:.72em;font-weight:500;color:#8d8d94;margin-left:1px}
+.cd .rw i{width:9px;height:9px;border-radius:50%;flex:none;transition:box-shadow .2s}
+.cd .rw:hover{background:rgba(255,255,255,.07);color:#fff}
+.cd .rw.on{color:#fff}
+.cd .rw em.st{font-style:normal;font-size:11px;color:#8c8c92;position:relative}
+
+.cd .rw.on em.st{color:#cfcfd4}
+
+.cd .rw.on{background:transparent}
+.cd .rw.on em{color:#cfcfd4}
+
+/* 외곽선이 아래로 갈수록 빛 색으로 물들고, 카드 안쪽 하단에서 은은하게 번지는 빛 */
+.cd .gl{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(125% 78% at 50% 114%,color-mix(in srgb,var(--glow2,#fff) 44%,transparent),color-mix(in srgb,var(--glow2,#fff) 13%,transparent) 44%,transparent 72%)}
+.cd .rg{position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;opacity:0;transition:opacity .35s;background:linear-gradient(180deg,rgba(255,255,255,.14) 0%,rgba(255,255,255,.14) 46%,color-mix(in srgb,var(--glow2,#fff) 88%,transparent) 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.tl:hover .cd .gl{opacity:.5}.tl:hover .cd .rg{opacity:.65}
+.tl.sel .cd .gl{opacity:1}.tl.sel .cd .rg{opacity:1}
+.cd.R .gl{opacity:.32;--glow2:#fff}.cd.R .rg{opacity:.55;--glow2:#fff}
+.cd.X .gl,.cd.X .rg{display:none}
+
+.tl.sel .cd{background:linear-gradient(180deg,rgba(92,92,100,.9),rgba(56,56,64,.86));box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.34),0 24px 56px -22px var(--glow,rgba(255,255,255,.4))}
+.tl:hover .tl.sel .cd{--rim:rgba(255,255,255,.1)}
+.tl .ft{position:absolute;left:50%;top:calc(100% - 8px);transform:translateX(-50%);display:flex;gap:6px;padding:5px;border-radius:999px;background:rgba(30,30,34,.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 10px 30px rgba(0,0,0,.6);z-index:5;white-space:nowrap}
+.ft button{display:flex;align-items:center;gap:7px;height:30px;padding:0 12px 0 10px;border-radius:999px;font-size:12px;font-weight:500;color:#bdbdbd}
+.ft button i{width:8px;height:8px;border-radius:50%}
+.ft button em{font-style:normal;color:#808080}
+.ft button:hover{background:rgba(255,255,255,.08);color:#fff}
+.ft button.on{background:#f1f1f1;color:#0b0b0d}.ft button.on em{color:#55555d}
+
+/* 공통 UI */
+.pill{display:flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:999px;background:rgba(10,10,12,.82);box-shadow:inset 0 0 0 1px var(--bd);font-size:12.5px;font-weight:600;color:var(--ink2);white-space:nowrap}
+.pill.cur{color:#fff}.pill:hover{color:#fff}
+.cir{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(10,10,12,.82);box-shadow:inset 0 0 0 1px var(--bd);color:var(--ink2);flex:none}
+.cir:hover{color:#fff}
+.cir svg,.ib svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.top{position:absolute;left:18px;right:18px;top:16px;display:flex;align-items:center;gap:8px;z-index:6;pointer-events:none}
+.top>*{pointer-events:auto}
+.logo{width:34px;height:34px;display:grid;place-items:center;font-weight:800;font-size:19px;margin-right:2px}
+.crumb{display:flex;gap:4px;align-items:center;padding:3px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--bd);background:rgba(10,10,12,.6)}
+.crumb .pill{box-shadow:none;background:transparent;backdrop-filter:none}
+.crumb .pill.cur{box-shadow:inset 0 0 0 1px var(--bd2);background:rgba(255,255,255,.05)}
+.rt{margin-left:auto;display:flex;gap:8px;align-items:center}
+.seg{display:flex;padding:3px;border-radius:999px;background:rgba(10,10,12,.82);box-shadow:inset 0 0 0 1px var(--bd)}
+.seg button{padding:0 12px;height:28px;border-radius:999px;font-size:12px;font-weight:600;color:var(--ink3)}
+.seg button.on{background:#fff;color:#0b0b0d}
+.avt{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#7c5cff,#27d3ff);display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff}
+#recent{position:absolute;left:18px;top:60px;display:flex;gap:6px;flex-wrap:wrap;max-width:520px;z-index:5}
+.rchip{display:flex;align-items:center;gap:6px;height:26px;padding:0 5px 0 10px;border-radius:999px;font-size:11.5px;color:var(--ink2);box-shadow:inset 0 0 0 1px var(--bd);background:rgba(10,10,12,.82);cursor:pointer}
+.rchip i{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;color:var(--ink3);font-style:normal;font-size:12px}
+.rchip i:hover{background:rgba(255,255,255,.14);color:#fff}
+
+/* 하단 중앙 — 도메인 필터 */
+.nav{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:2px;padding:4px;border-radius:999px;background:rgba(40,40,44,.9);z-index:6}
+.nav button{display:flex;align-items:center;gap:8px;height:38px;padding:0 20px;border-radius:999px;font-size:14px;font-weight:600;color:#c8c8cf}
+.nav button svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav button.on{background:#fff;color:#0b0b0d}
+.nav button:not(.on){opacity:.75}
+.bl{position:absolute;left:18px;bottom:22px;display:flex;gap:8px;z-index:6}
+.br{position:absolute;right:18px;bottom:22px;display:flex;align-items:center;gap:8px;z-index:6}
+.zm{display:flex;align-items:center;gap:6px;height:34px;padding:0 6px;border-radius:999px;background:rgba(10,10,12,.82);box-shadow:inset 0 0 0 1px var(--bd);font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.zm button{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:var(--ink2)}
+.zm button:hover{color:#fff;background:rgba(255,255,255,.08)}
+.zm button svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+.spb{position:absolute;left:18px;top:60px;width:300px;display:none;z-index:7}
+.spb.on{display:block}
+.sbox{display:flex;align-items:center;gap:8px;height:42px;padding:0 6px 0 14px;border-radius:999px}
+.sbox svg{width:16px;height:16px;stroke:var(--ink3);fill:none;stroke-width:2;flex:none}
+.sbox input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--ink);font:inherit;font-size:14px}
+.glass{background:#0c0c0e;box-shadow:inset 0 0 0 1px var(--bd2),0 14px 40px rgba(0,0,0,.6);border-radius:18px}
+.banner{position:absolute;top:62px;left:50%;transform:translate(-50%,-8px);padding:9px 16px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;white-space:nowrap;z-index:8;border-radius:999px;background:#fff;color:#0b0b0d;font-weight:600}
+.banner.on{opacity:1;transform:translate(-50%,0)}
+.ib{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;color:var(--ink2);flex:none}
+.ib:hover{background:rgba(255,255,255,.08);color:#fff}
+/* 라이트패널 */
+.lp{position:absolute;right:16px;top:70px;bottom:16px;width:352px;display:flex;flex-direction:column;overflow:hidden;border-radius:26px;transform:translateX(24px);opacity:0;pointer-events:none;transition:.28s cubic-bezier(.2,.8,.2,1);z-index:4}
+.lp.on{transform:none;opacity:1;pointer-events:auto}
+.lp .head{padding:16px 16px 16px;position:relative}
+.lp .head::before{display:none}
+.lp .hrow{position:relative;display:flex;gap:12px;align-items:flex-start}
+.lp .ico{width:46px;height:46px;display:grid;place-items:center;flex:none}
+.lp .ico svg{width:100%;height:100%}
+.lp h2{font-size:21px;font-weight:700;line-height:1.35;letter-spacing:-.3px;word-break:keep-all}
+.lp .sub{font-size:12px;color:var(--ink2);margin-top:4px;display:flex;gap:6px;align-items:center}
+.lp .x{margin-top:-4px;margin-right:-6px}
+.hrt svg{width:19px;height:19px;stroke:var(--ink2);fill:none;stroke-width:1.8}
+.hrt.on svg{fill:#ff5b7a;stroke:#ff5b7a}
+.stats{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.stats div{display:flex;flex-direction:column;gap:3px;padding:12px 12px;border-radius:16px;background:var(--card)}
+.stats b{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+.stats span{font-size:11px;color:var(--ink3);line-height:1.25}
+.prog{position:relative;margin-top:10px;padding:14px;border-radius:16px;background:var(--card)}
+.prog .t{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);margin-bottom:9px}
+.prog .t b{color:#fff;font-weight:600}
+.bar{position:relative;height:6px;border-radius:3px;background:rgba(255,255,255,.1)}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--skill)}
+.bar u{position:absolute;top:-4px;bottom:-4px;width:2px;background:rgba(255,255,255,.75);border-radius:1px}
+.cta-btn{position:relative;margin-top:14px;width:100%;height:54px;border-radius:16px;background:#3182f6;color:#fff;font-weight:700;font-size:16px}
+.cta-btn:hover{background:#4593fc}
+.seg2{display:flex;margin:0 14px;padding:4px;border-radius:14px;background:var(--card)}
+.seg2 button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:34px;border-radius:11px;font-size:13px;color:var(--ink3);font-weight:600}
+.seg2 button.on{background:#3a3f49;color:#fff}
+.list{flex:1;overflow:auto;padding:8px 8px 14px;margin-top:6px}
+.li{display:flex;align-items:center;gap:11px;padding:9px 8px;border-radius:13px;cursor:pointer}
+.li:hover{background:rgba(255,255,255,.06)}
+.li .th{width:38px;height:38px;display:grid;place-items:center;flex:none}
+.li .th svg{width:100%;height:100%}
+.li .tx{flex:1;min-width:0}
+.li .nm{font-size:13.5px;font-weight:600;line-height:1.35;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.li .meta{font-size:11.5px;color:var(--ink3);margin-top:2px;display:flex;gap:6px;align-items:center}
+.badge{padding:1px 7px;border-radius:5px;background:rgba(245,184,61,.16);color:#f8cf75;font-size:10.5px;font-weight:700}
+.li .more{padding:7px 12px;border-radius:10px;background:var(--card);font-size:12px;font-weight:600;color:var(--ink2);flex:none}
+.li .more:hover{background:rgba(255,255,255,.16);color:#fff}
+.empty{padding:36px 12px;text-align:center;color:var(--ink2);font-size:13px}
+.moreb{width:calc(100% - 16px);margin:6px 8px 0;height:38px;border-radius:11px;background:rgba(255,255,255,.06);font-size:13px;color:var(--ink2);font-weight:600}
+
+.scrim{position:absolute;inset:0;background:rgba(3,4,8,.62);display:none;place-items:center;z-index:20}
+.scrim.on{display:grid}
+.modal{width:min(340px,calc(100% - 40px));padding:24px 20px 16px;background:#1b1e25;border-radius:26px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.modal h4{font-size:17px;font-weight:700;line-height:1.45;word-break:keep-all}
+.modal p{font-size:13px;color:var(--ink2);margin-top:6px}
+.modal .row{display:flex;gap:8px;margin-top:18px}
+.modal .row button{flex:1;height:50px;border-radius:15px;font-weight:700;font-size:15px;background:var(--card)}
+.modal .row button.p{background:#3182f6;color:#fff}
+.course{display:flex;align-items:center;gap:10px;padding:12px;margin-top:8px;border-radius:13px;background:rgba(255,255,255,.05)}
+.course .n{flex:1;font-size:13.5px;font-weight:600;word-break:keep-all}
+.course small{display:block;color:var(--ink3);font-weight:500;margin-top:2px;font-size:11.5px}
+.course button{padding:9px 14px;border-radius:11px;background:#3182f6;color:#fff;font-size:12.5px;font-weight:700;flex:none}
+.toast{position:absolute;left:50%;bottom:76px;transform:translate(-50%,10px);padding:11px 18px;border-radius:999px;background:#fff;color:#0b0c10;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:30;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+.sug{position:absolute;left:0;right:0;top:48px;padding:8px;max-height:60vh;overflow:auto;display:none;border-radius:18px}
+.sug.on{display:block}
+.sug h6{font-size:11px;color:var(--ink3);font-weight:600;padding:8px 8px 4px;display:flex;justify-content:space-between}
+.sug button{display:flex;align-items:center;gap:9px;width:100%;padding:8px;border-radius:10px;text-align:left;font-size:13.5px}
+.sug button:hover{background:rgba(255,255,255,.07)}
+.sug .none{padding:14px 8px;color:var(--ink2);font-size:13px}
+.chipsrow{display:flex;gap:6px;flex-wrap:wrap;padding:6px 4px 2px}
+.chipsrow button{padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.07);font-size:12.5px;color:var(--ink2)}
+.chipsrow button:hover{background:rgba(255,255,255,.13);color:#fff}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.d-skill{background:var(--skill)}.d-content{background:var(--content)}.d-career{background:var(--career)}
+
+.lp h2{font-size:19px}
+/* 상세 패널 — 반투명 유리 + 위쪽 도메인 색 틴트 + 림 라이트 + 글로우 */
+.lp{background:linear-gradient(180deg,rgba(74,66,92,.62) 0%,rgba(40,38,48,.72) 34%,rgba(26,26,30,.8) 100%)!important;-webkit-backdrop-filter:blur(16px) saturate(1.25)!important;backdrop-filter:blur(16px) saturate(1.25)!important;border:0!important;border-radius:26px;top:62px;bottom:84px;right:16px;width:348px;
+  box-shadow:inset 0 1px 0 rgba(222,200,255,.5),inset 0 0 0 1px rgba(255,255,255,.07),0 28px 70px rgba(0,0,0,.6),0 0 90px -24px rgba(150,115,255,.5)}
+.lp::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;background:linear-gradient(180deg,rgba(214,190,255,.7) 0%,rgba(255,255,255,.12) 38%,rgba(255,255,255,.05) 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.lp .head{position:relative}
+.lp .head::before{content:"";display:block;position:absolute;left:0;right:0;top:0;height:150px;border-radius:26px 26px 0 0;background:radial-gradient(120% 100% at 18% 0%,color-mix(in srgb,var(--tint,#fff) 34%,transparent),transparent 70%);pointer-events:none}
+.lp .hrow,.lp .stats,.lp .prog,.lp .cta-btn{position:relative}
+.stats div,.prog{background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),inset 0 1px 0 rgba(255,255,255,.08)}
+.seg2{background:rgba(0,0,0,.28);padding:4px;border-radius:16px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+.seg2 button{height:36px;border-radius:12px}
+.seg2 button.on{background:#fff;color:#0b0b0d;box-shadow:0 6px 18px -6px rgba(255,255,255,.5)}
+.seg2 button.on .dot{box-shadow:0 0 0 2px rgba(0,0,0,.15)}
+.li:hover{background:rgba(255,255,255,.07)}
+.li .more{background:rgba(255,255,255,.08)}
+.cta-btn{background:#74e6a8;color:#08281a;border-radius:999px;height:50px;font-weight:700;box-shadow:0 10px 28px -10px rgba(116,230,168,.75),inset 0 1px 0 rgba(255,255,255,.5)}
+.cta-btn:hover{background:#8df0b9}
+/* 상세 패널 — 레퍼런스(Node Settings)처럼 거의 흑백: 색은 아주 작은 점에만 */
+.lp{background:linear-gradient(180deg,rgba(46,46,50,.8),rgba(26,26,29,.88))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.06),0 28px 70px rgba(0,0,0,.6)!important}
+.lp::before{background:linear-gradient(180deg,rgba(255,255,255,.2) 0%,rgba(255,255,255,.07) 40%,rgba(255,255,255,.04) 100%)!important}
+.lp .head::before{display:none!important}
+.stats div,.prog{background:rgba(255,255,255,.045)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)!important}
+.seg2{background:rgba(0,0,0,.3)!important}
+.seg2 button.on{background:rgba(255,255,255,.13)!important;color:#fff!important;box-shadow:none!important}
+.seg2 .dot{background:#8e8e95!important}
+.seg2 button.on .dot{background:#fff!important;box-shadow:none!important}
+.lp .bar i{background:#e8e8ea!important}
+.lp .bar u{background:rgba(255,255,255,.55)!important}
+.cta-btn{background:#fff!important;color:#0b0b0d!important;box-shadow:none!important}
+.cta-btn:hover{background:#e9e9ec!important}
+.course button{background:#fff!important;color:#0b0b0d!important}
+.lp .th svg,.lp .ico svg{filter:grayscale(1) brightness(1.25)}
+.badge{background:rgba(255,255,255,.1)!important;color:#d0d0d6!important}
+.hrt.on svg{fill:#ececee!important;stroke:#ececee!important}
+.li:hover{background:rgba(255,255,255,.06)!important}
+.li .more{background:rgba(255,255,255,.07)!important}
+/* 글래스 느낌 줄이기 — 불투명한 평평한 면 + 얇은 테두리 */
+.cd::before{display:none!important}
+.cd{box-shadow:inset 0 0 0 1px rgba(255,255,255,.085),0 10px 26px rgba(0,0,0,.4)!important}
+.cd.R{background:#46464a!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 10px 26px rgba(0,0,0,.4)!important}.cd.R .sb{color:#b9b9bf}.cd.R .mc{background:rgba(255,255,255,.16);color:#ececef}.cd.L{background:#252527!important}.cd.M{background:#212123!important}.cd.S{background:#1c1c1e!important}.cd.X{background:#1c1c1e!important}
+.cd.E{background:#2f2f32!important}
+.cd .pn{background:#18181a!important;box-shadow:none!important}
+.cd .pl{background:#141416!important}
+.tl:hover .cd{box-shadow:inset 0 0 0 1px rgba(255,255,255,.17),0 12px 28px rgba(0,0,0,.45)!important}
+.tl.sel .cd{background:#303033!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 22px 50px -26px var(--glow,rgba(255,255,255,.4))!important}
+.lp{background:#1c1c1e!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 24px 60px rgba(0,0,0,.55)!important}
+.lp::before{display:none!important}
+.stats div,.prog{background:#262628!important;box-shadow:none!important}
+.seg2{background:#141416!important}
+.seg2 button.on{background:#323235!important}
+.li:hover{background:rgba(255,255,255,.05)!important}
+.li .more{background:#272729!important}
+.pill,.cir,.seg,.zm,.rchip,.lg{background:#1a1a1c!important}
+.crumb{background:#161617!important}
+.nav{background:#202023!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 10px 28px rgba(0,0,0,.5)!important}
+/* 하단 도메인 필터 — 켜짐은 한 톤 밝은 면 + 도메인 색 아이콘, 꺼짐은 회색 */
+.nav{padding:4px!important;gap:2px!important;background:#151517!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 10px 28px rgba(0,0,0,.5)!important}
+.nav button{height:34px!important;padding:0 14px 0 12px!important;gap:7px!important;font-size:13px!important;font-weight:600!important;color:#6f6f77!important;background:transparent!important;opacity:1!important;border-radius:999px;transition:background .2s,color .2s}
+.nav button svg{width:15px!important;height:15px!important;color:#5d5d64;transition:color .2s}
+.nav button em{font-style:normal;font-size:11.5px;font-weight:500;color:#5f5f66;margin-left:1px;font-variant-numeric:tabular-nums}
+.nav button:hover{color:#c9c9ce!important}
+.nav button.on{background:#2a2a2d!important;color:#f1f1f3!important}
+.nav button.on svg{color:var(--c)}
+.nav button.on em{color:#9b9ba3}
+.modal{background:#121214;box-shadow:inset 0 0 0 1px var(--bd2),0 24px 70px rgba(0,0,0,.7)}
+.modal .row button{background:#1b1b1f}.modal .row button.p{background:#fff;color:#0b0b0d}
+.course button{background:#74e6a8;color:#08281a}
+.toast{bottom:84px;z-index:30}
+.nav{box-shadow:0 10px 40px -8px rgba(150,120,255,.35),inset 0 1px 0 rgba(255,255,255,.1)}
+.scrim{z-index:40}
+.sug{background:#0c0c0e}
+
+/* ═════ 모바일(≤760px) ═════ */
+@media (max-width:760px){
+  .top{left:12px!important;right:12px!important;top:calc(env(safe-area-inset-top,0px) + 12px)!important;gap:6px!important}
+  .top .logo,.top #bRoot,.top .avt{display:none!important}
+  .top .crumb{max-width:150px;overflow:hidden}.top .crumb *{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+  .seg button{white-space:nowrap;font-size:12px!important;padding:0 10px!important}
+  .rt{gap:6px!important}
+  .nav{bottom:calc(env(safe-area-inset-bottom,0px) + 14px)!important;max-width:calc(100% - 24px);white-space:nowrap}
+  .nav button{white-space:nowrap!important;padding:0 10px 0 9px!important;font-size:12.5px!important;gap:5px!important}
+  .nav button em{font-size:11px!important}
+  .br{display:none!important}
+  .bl{left:12px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 68px)!important;flex-direction:column}
+  .banner{max-width:calc(100% - 32px);top:104px!important}
+  .vseg{left:12px!important;transform:none!important;top:60px!important}
+  #recent{left:150px!important;top:60px!important;right:12px!important;max-width:none!important;overflow:hidden;flex-wrap:nowrap!important;white-space:nowrap}
+  .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 70px)!important}
+  .spb{left:12px!important;right:12px!important;width:auto!important}
+  /* 상세 패널 → 아래에서 올라오는 시트 */
+  .lp{left:0!important;right:0!important;top:auto!important;bottom:0!important;width:auto!important;height:50vh;max-height:88vh;border-radius:22px 22px 0 0!important;transform:translateY(105%)!important;opacity:1!important;transition:transform .32s cubic-bezier(.2,.8,.2,1),height .28s}
+  .lp.on{transform:none!important}
+  .lp.snap2{height:88vh}
+  .lp .grab{display:flex;justify-content:center;padding:8px 0 2px;cursor:pointer;flex:none}
+  .lp .grab i{width:38px;height:4px;border-radius:2px;background:rgba(255,255,255,.28)}
+  body.sheet .nav,body.sheet .bl{display:none!important}
+  html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none}
+  .lp{height:50dvh;max-height:88dvh;transform:translateY(120%)!important;visibility:hidden;transition:transform .32s cubic-bezier(.2,.8,.2,1),height .28s,visibility 0s .32s;overscroll-behavior:contain}
+  .lp.on{transform:none!important;visibility:visible;transition:transform .32s cubic-bezier(.2,.8,.2,1),height .28s,visibility 0s}
+  .lp.snap2{height:88dvh}
+  .lp .list{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+}
+@media (min-width:761px){.lp .grab{display:none}}
+</style>
+<style>body.emb .top .logo,body.emb .rt{display:none!important}body.emb #bSearch,body.emb #lgc{display:none!important}body.emb .lp{display:none!important}body.emb .vseg{display:none!important}body.viewer .pw-btn,body.viewer .br,body.viewer .tl.X{display:none!important}body.viewer .tl{pointer-events:none!important}body.emb .tl[data-hu] .cd{position:relative}body.emb .tl[data-hu] .cd::after{content:var(--hu);position:absolute;top:-11px;right:10px;z-index:6;height:21px;padding:0 10px;border-radius:999px;font:700 11px/21px 'Pretendard Variable',Pretendard,sans-serif;letter-spacing:-.01em;color:#fff;background:#FA2E43;box-shadow:0 4px 14px rgba(0,0,0,.45);pointer-events:none}body.emb .tl[data-huk="rec"] .cd::after{background:#f2d84b;color:#2a2200}body.emb .tl[data-huk="hot"] .cd::after{background:#ff8a3d}body.emb .tl[data-huk="gain"] .cd::after{background:#14151a;color:#f2d84b;box-shadow:inset 0 0 0 1px rgba(242,216,75,.55),0 4px 14px rgba(0,0,0,.45)}body.emb .tl[data-huk="rec"] .cd{outline:2px solid rgba(250,46,67,.9);outline-offset:3px}body.mini-skill .pw-btn[data-fan="content"],body.mini-skill .pw-btn[data-fan="career"]{display:none!important}body.mini .top,body.mini .vseg,body.mini #recent,body.mini .banner,body.mini .lgc,body.mini .nav,body.mini .bl,body.mini .lp,body.mini .spb,body.mini .toast{display:none!important}</style>
+<style>body.hbig .tl[data-lod="3"] .nl{font-size:13px!important;padding:4px 10px 5px!important;max-width:230px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.hbig .tl.ctr[data-lod="3"] .nl{font-size:17px!important;max-width:300px}</style>
+<style>body.viewer.wide .tl .in{transform:scale(1.5);transform-origin:50% 40%}body.viewer.wide .tl[data-lod="3"] .nl{font-size:18px!important;padding:4px 10px 5px!important;max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.viewer.wide .tl.ctr[data-lod="3"] .nl{font-size:20px!important;max-width:260px}</style><style>
+@keyframes rvbreath{0%,100%{filter:drop-shadow(0 0 7px rgba(242,216,75,.55))}50%{filter:drop-shadow(0 0 16px rgba(242,216,75,.95))}}
+.tl.rvon .cd{animation:rvbreath 3.4s ease-in-out infinite}
+.tl.rvon .cd svg circle:not(.bgs){fill-opacity:.45;stroke-opacity:1}
+.tl.rvfade .cd{filter:saturate(.55) brightness(.72)}
+.tl.rvstale .cd{filter:saturate(.18) brightness(.42)}
+.tl.rvstale .cd svg circle,.tl.rvstale .cd{stroke-dasharray:3 3}
+.tl.rvstale[data-rvd]::after{content:attr(data-rvd);position:absolute;left:50%;bottom:calc(100% + 4px);transform:translateX(-50%);font-size:12px;font-weight:700;color:#b9b9c2;background:rgba(8,8,10,.82);padding:2px 8px;border-radius:7px;white-space:nowrap;pointer-events:none}
+</style></head>
+<body>
+<div class="stage" id="stage"><div id="amb"><i></i><i></i><i></i></div><canvas id="cvG"></canvas><div id="tiles"></div><canvas id="cvE"></canvas><canvas id="cvP"></canvas><div id="vg"></div><div id="bglow"></div></div>
+
+<div class="top">
+  <div class="logo">H</div>
+  <button class="cir" id="bBack" title="이전 중심"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+  <div class="crumb" id="crumb"></div>
+  <button class="cir" id="bRoot" title="루트 리셋"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.700L3 8"/><path d="M3 3v5h5"/></svg></button>
+  <button class="cir" id="bSearch" title="검색"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="m20 20-4-4"/></svg></button>
+  <div class="rt">
+    <div class="seg" id="seg"><button data-v="in" class="on">로그인</button><button data-v="out">비로그인</button></div>
+    <div class="avt">하</div>
+  </div>
+</div>
+<div class="vseg" id="vseg" role="tablist"><button data-v="card" class="on" role="tab">카드형</button><button data-v="node" role="tab">노드형</button></div>
+<div id="recent"></div>
+<div class="banner" id="banner"></div>
+<div class="lgc" id="lgc">
+  <button class="lgh" id="lgHead" aria-expanded="true"><svg class="inf" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.800v.2"/></svg><span>보는 방법</span><svg class="chv" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button>
+  <div class="lgb">
+    <div class="gs"><b>연관도</b>
+      <div class="lr"><i style="height:.5px"></i><span>낮음</span></div>
+      <div class="lr"><i style="height:1px"></i><span>중간</span></div>
+      <div class="lr"><i style="height:2px"></i><span>높음</span></div>
+      <p>선이 굵을수록 연관도가 높아요</p>
+    </div>
+    <div class="gs"><b>경로</b>
+      <div class="lr"><i class="p"></i><span>내가 지나온 카드</span></div>
+    </div>
+    <div class="gs"><b>밝은 카드</b>
+      <p>선택한 카드와 선으로 이어진 카드예요</p>
+    </div>
+  </div>
+</div>
+
+<div class="spb" id="sp">
+  <div class="glass sbox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.500-3.500"/></svg><input id="q" placeholder="스킬, 콘텐츠, 커리어를 검색해요" autocomplete="off"><button class="ib" id="qx" style="display:none"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="glass sug" id="sug"></div>
+</div>
+
+<div class="nav" id="nav"></div>
+<div class="bl">
+  <button class="cir" id="bFit" title="모두 보이기"><svg viewBox="0 0 24 24"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/></svg></button>
+  <button class="cir on" id="bLines" title="연결선 숨기기"><svg viewBox="0 0 24 24"><circle cx="5.500" cy="17" r="2.200"/><circle cx="18.500" cy="7" r="2.200"/><path d="M7.200 15.600 16.800 8.400"/></svg></button>
+  <button class="cir" id="bCenter" title="중심으로"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></button>
+</div>
+<div class="br"><div class="zm"><button id="zOut"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><span id="zp">100%</span><button id="zIn"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div></div>
+
+<div class="glass lp" id="lp">
+  <div class="grab" id="grab"><i></i></div>
+  <div class="head" id="lpHead"></div>
+  <div class="seg2" id="tabs"></div>
+  <div class="list" id="list"></div>
+</div>
+<div class="scrim" id="scrim"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+/* ═════════ 데이터 ═════════
+   태그가 겹치는 정도로 연관도를 만든다(0.01~1). 화면에는 숫자를 적지 않는다. */
+const T={skill:'스킬',content:'콘텐츠',career:'커리어'};
+const RAW=[
+ // 스킬
+ ['s1','skill','SQL',['sql','data'],1840,{avg:58}],
+ ['s2','skill','통계 분석',['stat','data'],1320,{avg:64}],
+ ['s3','skill','데이터 시각화',['viz','data'],1510,{avg:52}],
+ ['s4','skill','파이썬 데이터 분석',['py','data','stat'],1680,{avg:61}],
+ ['s5','skill','머신러닝',['ml','py','stat'],980,{avg:47}],
+ ['s6','skill','데이터 전처리',['data','py','sql'],760,{avg:44}],
+ ['s7','skill','대시보드 설계',['viz','biz','data'],890,{avg:55}],
+ ['s8','skill','A/B 테스트',['stat','growth','biz'],640,{avg:49}],
+ ['s9','skill','비즈니스 분석',['biz','data','plan'],1210,{avg:57}],
+ ['s10','skill','프로덕트 지표 설계',['biz','growth','plan','data'],720,{avg:50}],
+ ['s11','skill','생성형 AI 활용',['ai','py'],2230,{avg:66}],
+ ['s12','skill','프롬프트 엔지니어링',['ai','plan'],1480,{avg:59}],
+ ['s13','skill','그로스 해킹',['growth','biz','mkt'],690,{avg:48}],
+ ['s14','skill','서비스 기획',['plan','biz'],1750,{avg:62}],
+ ['s15','skill','요구사항 정의',['plan'],820,{avg:51}],
+ ['s16','skill','Excel 데이터 분석',['data','viz','biz'],2010,{avg:68}],
+ // 커리어
+ ['c1','career','데이터 분석가',['data','sql','stat','viz','biz'],5120,{}],
+ ['c2','career','데이터 사이언티스트',['ml','py','stat','data'],2860,{}],
+ ['c3','career','BI 엔지니어',['viz','sql','data'],1430,{}],
+ ['c4','career','프로덕트 매니저',['plan','biz','growth','data'],3980,{}],
+ ['c5','career','서비스 기획자',['plan','biz'],4410,{}],
+ ['c6','career','그로스 마케터',['growth','mkt','biz','stat'],2240,{}],
+ ['c7','career','AI 서비스 기획자',['ai','plan','biz'],1260,{}],
+ // 콘텐츠
+ ['t1','content','[SQL 기초, SELECT/WHERE문 연습] WHERE 절 미리 살펴보기',['sql','data','biz'],3200,{prod:'owned',ct:'마이크로러닝'}],
+ ['t2','content','[데이터 분석의 기본기] 데이터 분석의 첫걸음, 데이터 이해하기',['sql','data'],5400,{prod:'multi',ct:'마이크로러닝',courses:[['SQL 데이터 분석 실무 과정',2140],['데이터 분석가 취업 종합과정',980]]}],
+ ['t3','content','데이터시각화, 기본부터 체크하기',['viz','data'],1800,{prod:'member',ct:'마이크로러닝'}],
+ ['t4','content','[데이터 기반 조직문화 구축] 데이터 리터러시 역량을 강조하는 One Sentence',['stat','data'],2400,{prod:'course',ct:'마이크로러닝'}],
+ ['t5','content','Python을 활용한 빅데이터 분석과 시각화',['py','data','stat'],4100,{prod:'course',ct:'과정'}],
+ ['t6','content','[ChatGPT만큼 쉽다! 코딩없이 인공지능 시작하기] 글로벌 기업들의 인공지능 전략',['ai','data','py'],2900,{prod:'member',ct:'마이크로러닝'}],
+ ['t7','content','적재적소에 필요한 화살표 편집하기',['viz','biz'],1500,{prod:'member',ct:'마이크로러닝'}],
+ ['t8','content','[북러닝] 마케팅 해부실험(도서 미제공)',['stat','growth'],1100,{prod:'course',ct:'과정'}],
+ ['t9','content','[웹크롤링] 실습: 위키피디아 문서 수집',['ml','py','stat'],2600,{prod:'course',ct:'마이크로러닝'}],
+ ['t10','content','[데이터 기반 기획] 사례로 보는 이슈트리',['biz','data'],2200,{prod:'member',ct:'마이크로러닝'}],
+ ['t11','content','어제도 야근했던 너에게 : 제대로 써보는 ChatGPT',['ai','plan'],3600,{prod:'member',ct:'과정'}],
+ ['t12','content','최상위 일잘러의 AI 활용법_기획, 전략편',['ai','biz'],4700,{prod:'member',ct:'과정'}],
+ ['t13','content','[M1. 신시장개척의 이해] 신시장 개척 프로세스 〈시장 선정〉',['growth','mkt','biz'],1300,{prod:'course',ct:'마이크로러닝'}],
+ ['t14','content','[프로젝트 관리 개요] 프로젝트의 주요 실패원인',['plan','biz'],2700,{prod:'member',ct:'마이크로러닝'}],
+ ['t15','content','[H Pick+셀] 어스 비즈니스 전략',['biz','growth','data'],1900,{prod:'course',ct:'과정'}],
+ ['t16','content','[오늘부터 정시퇴근] 엑셀 실무 테크닉 - 빅데이터 분석&시각화편',['data','viz','biz'],5200,{prod:'member',ct:'과정'}],
+ ['t17','content','데이터분석 및 관리를 위한 엑셀스킬실무',['data','py','sql'],1400,{prod:'course',ct:'과정'}],
+];
+const N={};RAW.forEach(r=>N[r[0]]={id:r[0],type:r[1],name:r[2],tags:r[3],cnt:r[4],...r[5]});
+const IDS=Object.keys(N);
+const CUT=.3;
+function rel(a,b){ if(a===b||N[a].type===N[b].type&&false)return 0;
+  const A=N[a].tags,B=N[b].tags;const sh=A.filter(t=>B.includes(t)).length; if(!sh)return 0;
+  return Math.min(1,.2+sh/Math.max(2,Math.min(A.length,B.length)+.5)*.8);
+}
+const REL={};IDS.forEach(a=>{REL[a]=IDS.map(b=>[b,rel(a,b)]).filter(x=>x[1]>=CUT&&x[0]!==a).sort((p,q)=>q[1]-p[1]||N[q[0]].cnt-N[p[0]].cnt||N[p[0]].name.localeCompare(N[q[0]].name))});
+const relTo=(a,type)=>REL[a].filter(x=>N[x[0]].type===type);
+const relCount=(id,type)=>relTo(id,type).length;
+
+/* 로그인 상태 — 데이터 분석가 마이커리어 */
+const ME={myCareer:'c1',pts:{s1:42,s2:71,s3:18}};
+const REC=['SQL','데이터 분석가','생성형 AI 활용','서비스 기획'];
+const FREQ={out:['s11','t12','c5']};
+
+/* ═════════ 공통 ═════════ */
+const $=s=>document.querySelector(s);
+const esc=s=>s.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+const deg=a=>a*Math.PI/180;
+const COL={skill:'#f2d84b',content:'#4ddc8b',career:'#ff5b5b'};
+const ICO={
+ skill:'<path d="M13 2 4.500 13.500H11L10 22l8.500-11.500H12z"/>',
+ content:'<path d="M8.500 6v12l10-6z"/>',
+ career:'<path d="M4 8.500A1.500 1.500 0 0 1 5.500 7h13A1.500 1.500 0 0 1 20 8.500v9a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 17.500z"/><path d="M9 7V5.800C9 5.300 9.400 5 10 5h4c.600 0 1 .300 1 .800V7" fill="none" stroke="currentColor" stroke-width="1.600"/>'
+};
+function tileShape(t,r,fill,extra=''){
+  if(t==='skill')return `<circle r="${r}" fill="${fill}" ${extra}/>`;
+  if(t==='content')return `<rect x="${-r}" y="${-r}" width="${r*2}" height="${r*2}" rx="${r*.42}" fill="${fill}" ${extra}/>`;
+  const pts=[0,1,2,3,4,5].map(i=>{const a=deg(60*i-90);return (Math.cos(a)*r*1.1).toFixed(1)+','+(Math.sin(a)*r*1.1).toFixed(1)}).join(' ');
+  return `<polygon points="${pts}" fill="${fill}" stroke-linejoin="round" ${extra}/>`;
+}
+const tileHTML=(t,px)=>`<svg viewBox="-20 -20 40 40" width="${px}" height="${px}">${tileShape(t,16,COL[t]+'2a')}<g transform="scale(.78) translate(-12,-12)" style="color:${COL[t]}" fill="currentColor" stroke="none">${ICO[t]}</g></svg>`;
+/* 도메인 시그니처 도형(스킬=원 · 콘텐츠=둥근 사각 · 커리어=육각) 안에 선 아이콘 */
+const mixDark=(hex,a)=>{const n=parseInt(hex.slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255,B=[26,26,30];return '#'+[r,g,b].map((v,i)=>Math.round(B[i]*(1-a)+v*a).toString(16).padStart(2,'0')).join('')};
+function badgeIco(t){
+  const c=COL[t];
+  const shape=t==='skill'?`<circle r="11" fill="${c}" fill-opacity=".17" stroke="${c}" stroke-opacity=".6" stroke-width="1.1"/>`
+    :t==='content'?`<rect x="-10.2" y="-10.2" width="20.4" height="20.4" rx="5" fill="${c}" fill-opacity=".17" stroke="${c}" stroke-opacity=".6" stroke-width="1.1"/>`
+    :`<polygon points="${[0,1,2,3,4,5].map(i=>{const a=(60*i-90)*Math.PI/180;return (Math.cos(a)*11.4).toFixed(2)+','+(Math.sin(a)*11.4).toFixed(2)}).join(' ')}" fill="${c}" fill-opacity=".17" stroke="${c}" stroke-opacity=".6" stroke-width="1.1" stroke-linejoin="round"/>`;
+  // 노드형에서는 도형 배경이 비치지 않게(선이 겹쳐 보이지 않게), 같은 모양의 불투명한 바닥을 한 겹 깐다
+  const under=shape.replace(/fill-opacity="[^"]*"/,'fill-opacity="1"').replace(/fill="[^"]*"/,`fill="${mixDark(c,.2)}"`).replace(/stroke="[^"]*"/,'stroke="none"').replace(/stroke-opacity="[^"]*"/,'').replace('<','<').replace(/^<(\w+)/,'<$1 class="bgs"');
+  return `<svg viewBox="-12 -12 24 24">${under}${shape}<g transform="scale(.5) translate(-12,-12)" style="color:${c}" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${ICO[t]}</g></svg>`;
+}
+const lineIco=t=>`<svg viewBox="0 0 24 24" fill="none">${ICO[t]}</svg>`;
+
+const CW=330,CH=196;
+const S={login:true,root:null,center:null,sel:null,panel:false,tab:'content',
+  pos:{},cells:{},off:{},nt:{},nc:{},born:{},entering:false,lastBorn:0,parent:{},exp:{},fresh:new Set(),legend:{skill:1,content:1,career:1},recent:[],liked:new Set(['s2']),hover:null,showAll:{},hist:[]};
+const cam={x:0,y:0,z:.9},tgt={x:0,y:0,z:.9},vel={x:0,y:0};
+const RANGE={};['skill','content','career'].forEach(t=>{const a=IDS.filter(i=>N[i].type===t).map(i=>Math.sqrt(N[i].cnt));RANGE[t]=[Math.min(...a),Math.max(...a)]});
+const sizeF=id=>{const [mn,mx]=RANGE[N[id].type];return (Math.sqrt(N[id].cnt)-mn)/((mx-mn)||1)};
+const isMore=id=>id.startsWith('m:');
+/* 연관도 단계(높음·중간·낮음) — 숫자는 보여주지 않고 선의 굵기·밝기로만 표현한다 */
+function relLv(a,b){const r=(REL[a]||[]).find(x=>x[0]===b)||(REL[b]||[]).find(x=>x[0]===a);if(!r)return 1;const s=SC(r[1]);return s>=.8?2:s>=.55?1:0}
+/* 커서를 따라 카드가 둥실 따라오는 시차 — 가까운(큰) 카드는 더, 먼 카드는 덜 */
+S.mx=0;S.my=0;S.sx=0;S.sy=0;
+function floatOff(id){if(isMore(id)||dragging)return {x:0,y:0};const A=2.5*(szS(id)+.2)*(1+depthF(id)*2);return {x:S.sx*A,y:S.sy*A}}
+function wposI(id){const b=wpos(id);if(!S.intro||id===S.center||isMore(id))return b;
+  const t=performance.now()-S.intro.t0,u=Math.max(0,Math.min(1,(t-(S.intro.at[id]??0)+140)/560)),f=1-Math.pow(1-u,3.2);
+  const c=wpos(S.center);return {x:c.x+(b.x-c.x)*f,y:c.y+(b.y-c.y)*f}}
+/* 인기(사람 수)에 따라 카드 크기가 달라진다 — 큰 별과 작은 별이 섞인 우주처럼 */
+const CK=()=>S.view==='node'?1:1.1;   // 카드형은 카드를 조금 키운다
+const szB=id=>{if(isMore(id))return 1;if(id===S.center)return S.view==='node'?1.6:1.16*CK();return (.8+.4*Math.pow(Math.max(0,Math.min(1,sizeF(id))),.85))*CK()};   // 선택과 무관한 기본 크기 배율(배치 간격 계산용)
+const szS=id=>{if(isMore(id))return 1;if(id===S.sel)return 1.06*(S.view==='node'?1:CK());if(id===S.center)return S.view==='node'?(S.sel?1.5:1.8):(S.sel?1.0:1.12)*CK();const f=Math.max(0,Math.min(1,sizeF(id)));return (.8+.4*Math.pow(f,.85))*CK()};   // 노드형은 가운데(마이커리어) 노드를 가장 크게
+const visible=id=>isMore(id)?(!window.__TOP&&!!S.legend[S.more[id].dom]):(id===S.center||(S.legend[N[id].type]&&(!window.__TOP||window.__TOP.has(id))));
+const GW=CW*1.24,GH=CH*1.2,SNAP=true;   // 카드는 배경 점(격자 교차점)의 정중앙에 놓는다
+const baseW=id=>{const o=SNAP?null:S.off[id];return {x:S.pos[id].i*GW+(o?o.x:0),y:S.pos[id].j*GH+(o?o.y:0)}};
+const wpos=id=>{const b=baseW(id),n=S.nc&&S.nc[id];return n?{x:b.x+n.x,y:b.y+n.y}:b};
+/* 선택한 카드가 커지면 겹치는 이웃 카드는 부드럽게 비켜난다 */
+function computeNudge(){
+  S.nt={};if(!S.sel||!S.pos[S.sel])return;
+  const ds=dimOf(S.sel),sw=baseW(S.sel);
+  Object.keys(S.pos).forEach(id=>{if(id===S.sel||isMore(id)||!visible(id))return;
+    const w=baseW(id),d0=dimOf(id);
+    const d=S.view==='node'?{w:Math.min(170,Math.max(70,N[id].name.length*7.5)),h:70}:d0;   // 노드형: 아이콘 + 이름 라벨이 차지하는 크기
+    const mx=S.view==='node'?70:40,my=S.view==='node'?72:32;   // 노드형은 선택 노드 주변(버튼·이름표)에 여유를 더 둔다
+    const ox=(ds.w*1.06+d.w*szB(id))/2+mx-Math.abs(w.x-sw.x),oy=(ds.h*1.06+d.h*szB(id))/2+my-Math.abs(w.y-sw.y);
+    if(ox>0&&oy>0){if(oy<ox)S.nt[id]={x:0,y:(w.y>=sw.y?1:-1)*oy};else S.nt[id]={x:(w.x>=sw.x?1:-1)*ox,y:0}}});
+}
+/* ── 카드는 내용에 맞춰(hug) 크기를 정한다: 실제 글꼴로 줄 바꿈과 폭을 재서 계산 ── */
+const mctx=document.createElement('canvas').getContext('2d');
+const FF="Pretendard,'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif";
+const tw=(t,fs,wt)=>{mctx.font=`${wt} ${fs}px ${FF}`;return mctx.measureText(t).width-.2*t.length+1};
+function wrapInfo(t,fs,wt,maxW){let lines=1,cur='',widest=0;for(const w of t.split(' ')){const x=cur?cur+' '+w:w;if(tw(x,fs,wt)<=maxW||!cur)cur=x;else{widest=Math.max(widest,tw(cur,fs,wt));cur=w;lines++}}widest=Math.max(widest,tw(cur,fs,wt));return{lines,widest}}
+const TIER={R:{fs:21,wt:600,px:22,py:20,min:230,max:320},L:{fs:17,wt:600,px:20,py:19,min:190,max:292},M:{fs:14.5,wt:500,px:18,py:17,min:172,max:264},S:{fs:13.5,wt:500,px:18,py:0,min:132,max:232}};
+const DOTW=31,SUBLH=17.5,SUBMT=9,PANEL=120,dimMemo={};
+/* 정보 단계(LOD)에 따라 실제로 보이는 카드 크기 */
+S.lodMap={};S.dist={};S.zoomFull=false;S.flat=false;S.hl=null;S.hlOwner=null;S.ux={};S.path=[];S.spot=null;S.showAll=true;S.fitZ=null;S.view='card';try{if(localStorage.getItem('hg_view')==='node')S.view='node'}catch(e){}
+/* 정보 단계와 깊이는 '지금 보는 노드로부터 그래프상 몇 칸'으로만 정한다 — 드래그해도 변하지 않는다 */
+/* 선택한 카드와 선(별자리)으로 이어진 노드 집합 — 항상 전부 또렷하게 보인다 */
+function computeConn(){
+  S.conn=null;const s=S.sel;if(!s||!S.pos[s])return;const set=new Set();
+  try{edgeList().forEach(e=>{if(e[2]==='more')return;if(e[0]===s)set.add(e[1]);else if(e[1]===s)set.add(e[0])})}catch(e){}
+  (S.ux[s]||[]).forEach(x=>set.add(x));
+  if(S.path.length>1)S.path.forEach(x=>{if(S.pos[x])set.add(x)});   // 경로(내가 지나온 카드)도 선으로 이어진 노드라 항상 또렷하게
+  S.conn=set;
+}
+/* 정보 단계는 '지금 화면 가운데(카메라가 보는 곳)'에서의 거리로 정한다 — 확대해서 보고 있는 자리의 카드는 아이콘이 아니라 전체로 보인다 */
+let _lodCam={x:1e9,y:1e9};
+function computeLod(){
+  S.dist={};if(!S.pos[S.sel||S.center])return;
+  const fb=(cam&&isFinite(cam.x))?{x:cam.x,y:cam.y}:baseW(S.sel||S.center);_lodCam={x:fb.x,y:fb.y};
+  Object.keys(S.pos).forEach(id=>{const b=baseW(id);S.dist[id]=Math.hypot((b.x-fb.x)/CW,(b.y-fb.y)/CH)});
+}
+function lodOf(id){
+  if(S.intro&&performance.now()-S.intro.t0<(S.intro.at[id]??0))return 3;
+  if(S.view==='node')return id===S.sel?0:3;   // 노드형: 선택한 카드만 카드로 열리고 나머지는 노드(아이콘+이름)
+  if(id===(S.sel||S.center)||S.zoomFull||S.showAll)return 0;   // 첫 진입·전체 보기에서는 카드를 전부 보여준다
+  if(S.conn&&S.conn.has(id))return 0;   // 선으로 이어진 노드는 100% 활성
+  if(S.spot&&(id===S.spot.owner||S.spot.ids.has(id)))return 0;
+  const d=S.dist[id];if(d===undefined)return 0;
+  const k=innerWidth<=760?.7:1;const prev=S.lodMap[id];return prev===0?(d<=2.7*k?0:3):(d<=2.0*k?0:3);   // 가까우면 전체, 멀면 아이콘만(경계에서는 직전 상태 유지)
+}
+const depthF=id=>{if(window.__FLAT)return 0;const d=S.dist[id];return d===undefined?0:.13-Math.min(d,4)/4*.26};   // 가까운 카드는 조금 빨리, 먼 카드는 조금 느리게(시차)
+const distOp=id=>{if(S.flat||S.showAll)return 1;const d=S.dist[id];if(d===undefined)return 1;return d<=2.6?1:d<=3.6?.93:d<=4.6?.84:.74};
+function effDims(id){
+  const d=dimOf(id),l=S.lodMap[id]||0;
+  if(!l||d.ex||d.k==='X')return d;
+  if(l>=3)return S.view==='node'?{...d,w:40,h:40}:{...d,w:52,h:44};   // 노드형은 아이콘 크기에 맞춰 선이 닿는 자리를 정확히
+  return d.k==='S'?d:{...d,h:d.th};
+}
+function dimOf(id){
+  if(isMore(id))return{k:'X',w:176,h:46};
+  if(S.view==='node'&&S.sel===id)return{k:'P',ex:1,w:200,h:250,th:250,px:0,py:0};   // 노드형: 선택한 노드는 카드가 아니라 곰발바닥(원 + 위쪽 버튼 3개)
+  const n=N[id],root=id===S.center,ex=S.sel===id;
+  let k;
+  if(root)k=(S.sel&&S.sel!==id)?'L':'R';else if(ex)k='R';else{const f=sizeF(id),p=S.pos[id],c=S.pos[S.center];const ring=p&&c?Math.max(Math.abs(p.i-c.i),Math.abs(p.j-c.j)):1;k=ring<=2?(f>.45?'L':'M'):ring===3?(f>.5?'M':'S'):'S';if((S.flat||S.showAll)&&k==='S')k='M'}
+  const key=id+'|'+k+'|'+(ex?1:0)+'|'+(S.login?1:0);if(dimMemo[key])return dimMemo[key];
+  const T0=TIER[k],py=ex&&k==='S'?18:T0.py,px=T0.px,sub=subOf(n);
+  let w,h,th=54;
+  if(k==='S'&&!ex){w=Math.max(T0.min,Math.min(T0.max,tw(n.name,T0.fs,T0.wt)+DOTW+2*px));h=54}
+  else{
+    const avail=T0.max-2*px-DOTW,wi=wrapInfo(n.name,T0.fs,T0.wt,avail);
+    const inner=DOTW+Math.max(wi.lines>1?avail:wi.widest,tw(sub,12.5,400));
+    w=Math.max(T0.min,Math.min(T0.max,inner+2*px));
+    th=2*py+Math.max(22,wi.lines*Math.round(T0.fs*1.3));
+    h=th+SUBMT+SUBLH+(k==='R'&&!ex&&S.login&&id===ME.myCareer?32:0);
+    if(ex){w=Math.max(w,k==='R'?284:262);h+=PANEL}
+  }
+  return dimMemo[key]={k,ex:ex?1:0,w:Math.round(w),h:Math.round(h),th:Math.round(th),px,py};
+}
+const hue=id=>{let h=0;for(const c of id)h=(h*37+c.charCodeAt(0))%360;return h};
+
+/* ═════════ 배치 — 거리 = 연관도, 구역 = 도메인 ═════════ */
+const ck=(i,j)=>i+','+j;
+function placeAt(id,i,j){S.pos[id]={i,j};S.cells[ck(i,j)]=id}
+const WEDGE={skill:-100,content:18,career:138};
+/* 격자에 딱 맞지 않게 — 노드마다 정해진 만큼 어긋나게 놓고, 겹치면 풀어 준다 */
+function jitter(ids){
+  ids.forEach(id=>{const h=hue(id)*131+id.length*17;
+    const r1=((h*9301+49297)%233280)/233280,r2=((h*7919+12345)%233280)/233280,p=S.pos[id];
+    S.off[id]={x:(r1-.5)*72+((p.j&1)?18:-18),y:(r2-.5)*44}});
+  const set=new Set(ids);
+  for(let it=0;it<70;it++){let moved=false;
+    ids.forEach(a=>{const wa=wpos(a),da=dimOf(a);
+      Object.keys(S.pos).forEach(b=>{if(a===b)return;const wb=wpos(b),db=dimOf(b);
+        const sa_=szB(a),sb_=szB(b),ox=(da.w*sa_+db.w*sb_)/2+54-Math.abs(wa.x-wb.x),oy=(da.h*sa_+db.h*sb_)/2+46-Math.abs(wa.y-wb.y);
+        if(ox>0&&oy>0){moved=true;const w=set.has(b)?.5:1;
+          if(oy<ox){const s=wa.y>=wb.y?1:-1;S.off[a].y+=s*oy*w;if(set.has(b))S.off[b].y-=s*oy*.5}
+          else{const s=wa.x>=wb.x?1:-1;S.off[a].x+=s*ox*w;if(set.has(b))S.off[b].x-=s*ox*.5}}})});
+    if(!moved)break}
+  ids.forEach(id=>{const o=S.off[id];o.x=Math.max(-160,Math.min(160,o.x));o.y=Math.max(-115,Math.min(115,o.y))});
+}
+/* 펼친 뒤 카드끼리 겹쳐 쌓이지 않게, 화면에 있는 모든 노드를 서로 밀어 간격을 맞춘다(가운데 노드는 고정) */
+function relaxAll(){
+  const ids=Object.keys(S.pos).filter(i=>!isMore(i)&&N[i]);
+  ids.forEach(i=>{S.off[i]=S.off[i]||{x:0,y:0}});
+  const dm=i=>S.view==='node'?{w:Math.min(170,Math.max(70,N[i].name.length*7.5))*szB(i),h:70*szB(i)}:(()=>{const d=dimOf(i),s=szB(i);return {w:d.w*s,h:d.h*s}})();
+  const D={};ids.forEach(i=>{D[i]=dm(i)});
+  const gx=S.view==='node'?30:46,gy=S.view==='node'?26:40;
+  for(let it=0;it<90;it++){let moved=false;
+    for(let a=0;a<ids.length;a++)for(let b=a+1;b<ids.length;b++){
+      const A=ids[a],B=ids[b],wa=baseW(A),wb=baseW(B);
+      const ox=(D[A].w+D[B].w)/2+gx-Math.abs(wa.x-wb.x),oy=(D[A].h+D[B].h)/2+gy-Math.abs(wa.y-wb.y);
+      if(ox>0&&oy>0){moved=true;const fa=A===S.center?0:(B===S.center?1:.5),fb=B===S.center?0:(A===S.center?1:.5);
+        if(oy<ox){const s=wa.y>=wb.y?1:-1;S.off[A].y+=s*oy*fa;S.off[B].y-=s*oy*fb}
+        else{const s=wa.x>=wb.x?1:-1;S.off[A].x+=s*ox*fa;S.off[B].x-=s*ox*fb}}}
+    if(!moved)break}
+  ids.forEach(i=>{const o=S.off[i];o.x=Math.max(-330,Math.min(330,o.x));o.y=Math.max(-250,Math.min(250,o.y))});
+}
+/* 정책(11/25 회의): 연관도 0.8 이상 · 높은 순 · 최대 10개를 먼저 펼치고, 더 보고 싶으면 더보기로 10개씩.
+   샘플 데이터의 점수가 낮게 깔려 있어 SC 로 보정해 같은 기준(0.8)으로 자른다 */
+const REL_MIN=.8,PAGE=10,SC=x=>Math.min(1,x*1.5);
+/* 카드의 숫자 = 처음 펼쳤을 때 실제로 나오는 개수(연관도 0.8 이상, 최대 10개). 나머지는 더보기로 10개씩 */
+function initCnt(id,dom){const f=relTo(id,dom),s=f.filter(x=>SC(x[1])>=REL_MIN);return Math.min(PAGE,s.length||f.length)}
+function cntTxt(id,dom){return `${initCnt(id,dom)}`}
+function fillAround(id,dom,centerAngle,limit=PAGE,moreMode=false){
+  const o=S.pos[id];
+  const full=relTo(id,dom);
+  const shownNow=new Set((S.exp[id]&&S.exp[id][dom])||[]);
+  const strong=full.filter(x=>SC(x[1])>=REL_MIN);
+  // 0.8 이상이 하나도 없어도 카드의 숫자(연관 N개)와 펼침 결과가 어긋나지 않게, 그럴 땐 연관도 높은 순으로 보여준다
+  const list=(moreMode?full.filter(x=>!shownNow.has(x[0])):(strong.length?strong:full)).slice(0,PAGE).map(x=>x[0]);
+  const pulled=list.filter(x=>{const q=S.pos[x];if(!q||x===id||x===S.center)return false;
+    return Math.max(Math.abs(q.i-o.i),Math.abs(q.j-o.j))>1});   // 이미 펼쳐져 있던 노드도(자식이 달려 있어도) 옆으로 모은다
+  pulled.forEach(x=>{const q=S.pos[x];delete S.cells[ck(q.i,q.j)];delete S.pos[x];delete S.off[x]});
+  const newIds=list.filter(x=>!S.pos[x]);
+  const wide=id!==S.center,RR=wide?4:3,WEDGE_DEG=wide?150:80;   // 펼친 노드는 바깥쪽을 중심으로 넓게(≈300°) 흩뿌린다
+  const cand=[];
+  /* 사각 격자가 드러나지 않게: 실제 화면 거리(원)로 고리를 나누고 원 안의 칸만 쓴다 */
+  const need=Math.min(limit,newIds.length)+2;
+  // 주변이 빽빽하면(이미 노드가 많이 펼쳐진 곳) 빈 칸이 모자라니, 충분해질 때까지 반경을 넓힌다
+  for(const sc of [1,1.3,1.65,2.1,2.7,3.5]){
+    cand.length=0;
+    const RADIUS=(wide?880:650)*sc,RS=Math.ceil((wide?RR+3:RR+2)*sc);   // 화면 비율에 맞춰 가로로 약간 긴 원
+    for(let di=-RS;di<=RS;di++)for(let dj=-RS*2;dj<=RS*2;dj++){
+      if(!di&&!dj)continue;const eu=Math.hypot(di*CW/1.4,dj*CH);if(eu>RADIUS)continue;
+      const i=o.i+di,j=o.j+dj;if(S.cells[ck(i,j)])continue;
+      const ring=Math.max(1,Math.ceil(eu/270));
+      const ang=Math.atan2(dj*CH,di*CW)*180/Math.PI;const da=Math.abs(((ang-centerAngle+540)%360)-180);
+      cand.push({i,j,ring,da});
+    }
+    if(cand.length>=need)break;
+  }
+  cand.sort((a,b)=>(a.ring-b.ring)||(a.da-b.da));
+  const near=cand.filter(c=>c.da<=WEDGE_DEG);
+  const pool=near.length>=newIds.length+1?near:cand;
+  const take=newIds.slice(0,Math.min(limit,pool.length));
+  pool.slice(0,take.length).forEach((c,k)=>{placeAt(take[k],c.i,c.j);S.parent[take[k]]=id;S.fresh.add(take[k])});
+  jitter(take);relaxAll();
+  S.exp[id]=S.exp[id]||{};S.exp[id][dom]=take.slice();
+  const rest=full.filter(x=>!S.pos[x[0]]&&!take.includes(x[0])).length;
+  const farPool=(near.length>take.length?near:cand).slice(take.length).filter(c=>!S.cells[ck(c.i,c.j)]);
+  const farC=farPool.sort((a,b)=>(b.ring-a.ring)||(a.da-b.da))[0];
+  if(rest>0&&farC){const c=farC,pid=`m:${id}:${dom}`;placeAt(pid,c.i,c.j);S.more=S.more||{};S.more[pid]={pid:id,dom,count:rest,angle:centerAngle};S.fresh.add(pid)}
+  return {list,added:take};
+}
+/* 새로 들어온 노드가 어디에 놓였는지 — 카드 둘레에 빛이 두 번 퍼진다 */
+function flashIds(ids){setTimeout(()=>{ids.forEach(id=>{const el=document.querySelector(`.tl[data-id="${id}"]`);if(!el)return;el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),800)})},180)}
+function showMore(mid){
+  const m=S.more&&S.more[mid];if(!m)return;const p=S.pos[mid];freezeHover();
+  delete S.cells[ck(p.i,p.j)];delete S.pos[mid];delete S.more[mid];
+  const prev=(S.exp[m.pid]&&S.exp[m.pid][m.dom])||[];
+  const res=fillAround(m.pid,m.dom,m.angle,PAGE,true);
+  S.exp[m.pid][m.dom]=prev.concat(res.added);
+  setSpot(m.pid,res.added);flashIds(res.added);(S.ux[m.pid]=S.ux[m.pid]||new Set());res.added.forEach(x=>S.ux[m.pid].add(x));S.hl=new Set(res.added);S.hlOwner=m.pid;banner(`${T[m.dom]} ${res.added.length}개를 더 펼쳤어요`);render();focusGroup([m.pid,...S.exp[m.pid][m.dom]]);
+}
+function build(id){
+  S.center=id;S.entering=true;S.born={};S.pos={};S.cells={};S.off={};S.nt={};S.nc={};S.parent={};S.exp={};S.more={};S.fresh=new Set();S.hl=null;S.spot=null;S.showAll=true;S.fitZ=null;S.ux={};S.path=[id];S.recent=[];S.sel=null;S.panel=false;
+  placeAt(id,0,0);['skill','content','career'].forEach(d=>fillAround(id,d,WEDGE[d]));
+  cam.x=tgt.x=0;cam.y=tgt.y=0;cam.z=tgt.z=.9;vel.x=vel.y=0;
+  /* 입장 연출: 모든 노드가 아이콘(별)으로 먼저 떠 있다가, 중심부터 바깥으로 차례로 카드로 펼쳐진다 */
+  {const c=S.pos[id],at={};at[id]=0;   // 중심 카드는 처음부터 카드로 보인다
+   Object.keys(S.pos).filter(k=>k!==id&&!isMore(k)).map(k=>{const p=S.pos[k],ring=Math.max(Math.abs(p.i-c.i),Math.abs(p.j-c.j));return {k,ring,a:Math.atan2((p.j-c.j)*CH,(p.i-c.i)*CW)}}).sort((x,y)=>x.ring-y.ring||x.a-y.a).forEach((o,i)=>{at[o.k]=380+Math.min(o.ring,4)*45});
+   Object.keys(S.pos).filter(isMore).forEach(k=>at[k]=620);
+   S.intro={t0:performance.now(),at,end:Math.max(...Object.values(at))+700};document.body.classList.add('intro')}
+}
+function pushRecent(id){S.recent=S.recent.filter(x=>x!==id);S.recent.unshift(id);S.recent=S.recent.slice(0,6)}
+/* 경로: 펼친 중심 노드를 순서대로 기억해 서로 이어 보여준다 */
+function pushPath(id){const i=S.path.indexOf(id);if(i>=0)S.path=S.path.slice(0,i+1);else S.path.push(id)}
+function expandDom(id,dom){
+  if(!S.legend[dom]){banner(`하단에서 ${T[dom]}가 꺼져 있어요`);return}
+  if(S.exp[id]&&S.exp[id].hasOwnProperty(dom)){
+    const rem=S.exp[id][dom];const keep=new Set();
+    Object.keys(S.exp).forEach(k=>Object.keys(S.exp[k]).forEach(d=>{if(!(k===id&&d===dom))S.exp[k][d].forEach(x=>keep.add(x))}));
+    const gone=rem.filter(x=>!keep.has(x)&&x!==S.center);
+    gone.forEach(x=>{const p=S.pos[x];if(p)delete S.cells[ck(p.i,p.j)];delete S.pos[x];delete S.off[x];delete S.parent[x];delete S.exp[x]});
+    const mid=`m:${id}:${dom}`;if(S.pos[mid]){const q=S.pos[mid];delete S.cells[ck(q.i,q.j)];delete S.pos[mid];delete S.more[mid]}
+    S.spot=null;if(S.ux[id])rem.forEach(x=>S.ux[id].delete(x));delete S.exp[id][dom];banner(`${T[dom]} ${gone.length}개를 접었어요`);render();return;
+  }
+  const r0=S.pos[id],rc=S.pos[S.center];
+  const ang=id===S.center?WEDGE[dom]:Math.atan2((r0.j-rc.j)*CH,(r0.i-rc.i)*CW)*180/Math.PI;
+  const res=fillAround(id,dom,ang);
+  if(!res.list.length){delete S.exp[id][dom];banner(`연관 ${T[dom]}가 없어요`);return}
+  if(!res.added.length){S.exp[id][dom]=[];setSpot(id,res.list);(S.ux[id]=S.ux[id]||new Set());res.list.forEach(x=>S.ux[id].add(x));freezeHover();pushPath(id);S.hl=new Set(res.list);S.hlOwner=id;banner(`연관 ${T[dom]} ${res.list.length}개가 이미 바로 옆에 있어요`);render();focusGroup([id,...res.list]);return}
+  const linked=res.list.length-res.added.length;
+  setSpot(id,res.list);freezeHover();pushPath(id);flashIds(res.list);(S.ux[id]=S.ux[id]||new Set());res.list.forEach(x=>S.ux[id].add(x));S.hl=new Set(res.list);S.hlOwner=id;
+  const nm=res.list.slice(0,2).map(x=>N[x].name).join(', ');
+  banner(`연관 ${T[dom]} ${res.list.length}개를 펼쳤어요 · ${nm}${res.list.length>2?` 외 ${res.list.length-2}개`:''}`);
+  pushRecent(id);render();focusGroup([id,...res.added]);
+}
+
+/* ═════════ 렌더 — 타일(DOM) + 연결선(canvas) ═════════ */
+let W=0,H=0;const dpr=Math.min(2,devicePixelRatio||1);
+const cvG=$('#cvG'),cvE=$('#cvE'),cvP=$('#cvP'),gG=cvG.getContext('2d'),gE=cvE.getContext('2d'),gP=cvP.getContext('2d');
+function resize(){const r=$('#stage').getBoundingClientRect();W=r.width;H=r.height;[cvG,cvE,cvP].forEach(c=>{c.width=W*dpr;c.height=H*dpr});gG.setTransform(dpr,0,0,dpr,0,0);gE.setTransform(dpr,0,0,dpr,0,0);gP.setTransform(dpr,0,0,dpr,0,0);kick()}
+const dot=t=>`<i style="background:${COL[t]}"></i>`;
+const row=(label,val,t)=>`<div class="rw"><span>${label}</span><b>${val}</b>${dot(t)}</div>`;
+function subOf(n){return n.type==='skill'?`스킬 보유자 ${n.cnt.toLocaleString()}명`:n.type==='career'?`커리어 보유자 ${n.cnt.toLocaleString()}명`:(n.prod==='multi'?'2개 과정에 들어 있어요':n.ct||'콘텐츠')}
+/* 노드형 선택 모양 — 큰 원 노드 + 이름표, 위쪽 호에 스킬·콘텐츠·커리어 펼치기 버튼(곰발바닥) */
+/* 선택 노드 본체: 원 안에 도형 배지를 또 넣지 않고, 도메인 도형(원·둥근 사각·육각) 자체가 본체가 된다 */
+function pawShape(t){
+  const c=COL[t],hex=[0,1,2,3,4,5].map(i=>{const a=(60*i-90)*Math.PI/180;return (Math.cos(a)*11.4).toFixed(2)+','+(Math.sin(a)*11.4).toFixed(2)}).join(' ');
+  const mk=(fill,stroke)=>`<circle r="11" ${fill} ${stroke}/>`;   // 선택한 노드의 본체는 도메인과 상관없이 원 — 뒤에 각진 도형이 깔려 보이지 않게(도메인은 색과 아이콘으로 구분)
+  return `<svg class="pw-svg" viewBox="-12 -12 24 24"><defs><radialGradient id="pwg-${t}" cx=".5" cy="1.05" r=".75"><stop offset="0" stop-color="${c}" stop-opacity=".42"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs>${mk('fill="#2a2a2e"','stroke="rgba(255,255,255,.22)" stroke-width=".5"')}${mk(`fill="url(#pwg-${t})"`,'stroke="none"')}${mk('fill="none"',`stroke="${c}" stroke-opacity=".65" stroke-width=".7"`)}<g transform="scale(.62) translate(-12,-12)" style="color:${c}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICO[t]}</g></svg>`;
+}
+function pawHTML(id){
+  const n=N[id];
+  const btns=['skill','content','career'].map((dm,k)=>{const a=[-56,0,56][k]*Math.PI/180,R=86,x=(Math.sin(a)*R).toFixed(1),y=(-Math.cos(a)*R).toFixed(1);
+    const on=S.exp[id]&&S.exp[id][dm],cnt=initCnt(id,dm);
+    return `<button class="pw-btn${on?' on':''}" data-fan="${dm}" title="${T[dm]} ${cnt}개 ${on?'접기':'펼치기'}" style="--x:${x}px;--y:${y}px;--dc:${COL[dm]};color:${COL[dm]}"><svg viewBox="0 0 24 24" fill="none" stroke="${COL[dm]}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${ICO[dm]}</svg><em>${cnt}</em></button>`}).join('');
+  return `<i class="pw-ring2"></i><span class="pw-core">${pawShape(n.type)}</span>${btns}<span class="pw-name"><b>${esc(n.name)}</b><small>${T[n.type]}</small></span>`;
+}
+function cardBody(id){
+  if(S.view==='node'&&S.sel===id)return pawHTML(id);
+  const n=N[id],d=dimOf(id);
+  const head=`<div class="hd"><span class="ic">${badgeIco(n.type)}</span><span class="t">${esc(n.name)}</span></div><span class="nl">${esc(n.name)}</span>`;
+  if(d.ex){
+    const rows=['skill','content','career'].map(dm=>{const on=S.exp[id]&&S.exp[id][dm];const cnt=cntTxt(id,dm);
+      return `<button class="rw ${on?'on':''}" data-fan="${dm}" style="--dc:${COL[dm]}"><span>${T[dm]}</span>${on?'<em class="st">펼침</em>':''}<b>${cnt}</b><i style="background:${COL[dm]}"></i></button>`}).join('');
+    return head+`<div class="sb">${subOf(n)}</div><div class="pn">${rows}</div>`;
+  }
+  if(d.k==='S')return head;
+  return head+`<div class="sb">${subOf(n)}</div>`+(d.k==='R'&&S.login&&id===ME.myCareer?'<span class="mc">마이커리어</span>':'');
+}
+function tileHTML2(id){
+  if(isMore(id)){const m=S.more[id];return `<div class="tl X ${S.fresh.has(id)?'new':''}" data-id="${id}"><div class="in"><div class="cd X"><i style="background:${COL[m.dom]}"></i><em>${T[m.dom]} <span>+${Math.min(PAGE,m.count)}</span> 더보기</em></div></div></div>`}
+  const n=N[id],root=id===S.center,sel=S.sel===id;
+  // 카드를 다시 그릴 때 처음부터 현재 단계(lod)의 크기·모양으로 만든다 — 안 그러면 카드 크기로 잠깐 나타났다 줄어들며 사각형 잔상이 번쩍인다
+  const lod=lodOf(id);S.lodMap[id]=lod;const d=dimOf(id),ed=effDims(id);
+  const ft='';
+  const glow=COL[n.type];
+  const pp=S.pos[id],cc=S.pos[S.center],ringN=pp&&cc?Math.max(Math.abs(pp.i-cc.i),Math.abs(pp.j-cc.j)):0;
+  return `<div class="tl ${n.type} ${id===S.center?'ctr':''} ${sel?'sel':''} ${S.fresh.has(id)?(S.entering?'new':'new quick'):''}" data-id="${id}" data-lod="${lod}"><div class="in" style="${S.fresh.has(id)&&S.entering?`animation-delay:${(ringN*.04+(hue(id)%10)*.012).toFixed(2)}s`:''}"><div class="cd ${d.k}${d.ex?' E':''}" style="--glow:${glow}88;--glow2:${glow};width:${ed.w}px;height:${ed.h}px;padding:${d.py}px ${d.px}px">${cardBody(id)}<i class="gl"></i><i class="rg"></i></div></div>${ft}</div>`;
+}
+function render(){
+  computeNudge();computeLod();computeConn();
+  const ids=Object.keys(S.pos).filter(visible);
+  $('#tiles').innerHTML=ids.map(tileHTML2).join('');
+  {const t0=performance.now();S.fresh.forEach(id=>{S.born[id]=t0});if(S.fresh.size)S.lastBorn=t0}
+  S.fresh=new Set();S.entering=false;
+  try{if(!S.flat||true)draw()}catch(e){}
+  renderNav();renderRecent();renderCrumb();applyHover();
+  $('#vg').style.setProperty('--vx',S.panel&&!mobile()?'calc((100% - 352px)/2)':'50%');
+  if(S.panel)renderPanel();
+  kick();
+}
+function applyHover(){
+  const hv=S.hover&&!isMore(S.hover)?S.hover:null;const nb=hv?new Set([hv,...REL[hv].map(x=>x[0])]):null;
+  document.querySelectorAll('.tl').forEach(el=>el.classList.toggle('dim',!!nb&&!nb.has(el.dataset.id)));
+  kick();
+}
+/* 더보기·펼침 직후에는 잠깐 호버 효과를 멈춰, 새로 들어온 노드가 또렷이 보이게 한다 */
+let _frzT=0;
+function freezeHover(ms=900){S.frz=performance.now()+ms;S.hover=null;try{applyHover()}catch(e){}document.body.classList.add('frz','lock');clearTimeout(_frzT);_frzT=setTimeout(()=>{document.body.classList.remove('frz','lock');kick()},ms)}   // 조작(펼침·더보기) 직후에는 빛 효과와 포커스 이동만 보이게, 그 외 조작은 잠시 막는다
+const isFrozen=()=>S.frz&&performance.now()<S.frz;
+/* 방금 펼치거나 더보기한 노드 묶음 — 다음에 다른 곳을 누를 때까지 이 묶음만 또렷하게 두고 나머지는 흐리게, 호버도 이 묶음에서만 반응한다 */
+let _spotT=0,_spotCam=null;
+function setSpot(owner,ids){S.spot={owner,ids:new Set(ids)};clearTimeout(_spotT);_spotCam=null;
+  // 잠깐 이 묶음만 포커스한 뒤, 사용자가 화면을 건드리지 않았다면 흐림을 풀고 전체 보기로 돌아간다
+  _spotT=setTimeout(()=>{if(!S.spot)return;S.spot=null;kick()},1300)}   // 잠깐 강조한 뒤 흐림만 풀고, 카메라는 그 자리에서 이어간다
+function setHover(id){if(isFrozen()||S.spot)return;   // 펼침·더보기 직후에는 어떤 노드 위에 커서가 있어도 호버 효과를 쓰지 않는다(새 노드가 가려지지 않게)
+S.hover=id;applyHover()}
+function renderNav(){
+  const el=$('#nav');
+  const cnt=d=>Object.keys(S.pos).filter(i=>!isMore(i)&&i!==S.center&&N[i].type===d).length;
+  el.innerHTML=['skill','content','career'].map(d=>`<button data-d="${d}" class="${S.legend[d]?'on':''}" style="--c:${COL[d]}">${lineIco(d)}<span>${T[d]}</span><em>${cnt(d)}</em></button>`).join('');
+  el.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();const d=b.dataset.d;S.legend[d]=S.legend[d]?0:1;banner(S.legend[d]?`${T[d]} 노드를 다시 보여요`:`${T[d]} 노드를 숨겼어요`);render();if(S.legend[d])focusGroup([S.center,...Object.keys(S.pos).filter(i=>!isMore(i)&&N[i].type===d)])});
+}
+function renderRecent(){
+  const el=$('#recent');el.innerHTML=S.recent.filter(i=>S.pos[i]).map(i=>`<div class="rchip" data-i="${i}"><span class="dot d-${N[i].type}"></span>${esc(N[i].name.length>10?N[i].name.slice(0,9)+'…':N[i].name)}<i data-x="${i}">×</i></div>`).join('');
+  el.querySelectorAll('.rchip').forEach(c=>c.onclick=e=>{const x=e.target.dataset.x;if(x){S.recent=S.recent.filter(r=>r!==x);renderRecent();return}select(c.dataset.i)});
+}
+function renderCrumb(){
+  const names=[S.root,...(S.center!==S.root?[S.center]:[])];
+  $('#crumb').innerHTML=names.map((i,k)=>`<button class="pill ${k===names.length-1?'cur':''}" data-c="${i}">${esc(N[i].name)}</button>`).join('');
+  $('#crumb').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.c===S.root&&S.center!==S.root)rootReset();else focusNode(b.dataset.c,true)});
+}
+let bt;function banner(t){const b=$('#banner');b.textContent=t;b.classList.add('on');clearTimeout(bt);bt=setTimeout(()=>b.classList.remove('on'),2600)}
+let tt;function toast(t){const b=$('#toast');b.textContent=t;b.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>b.classList.remove('on'),1900)}
+function burst(){}
+
+/* ═════════ 곡면 투영 — 가운데는 크게, 가장자리는 휘어서 작게 ═════════ */
+let A=0,DK=0; // A: 곡면 정도, DK: 깊이감(0=평면 · 1=구면) — 줌에 따라 달라짐
+const depthK=(z)=>{if(window.__FLAT)return 0;const t=Math.max(0,Math.min(1,((z===undefined?cam.z:z)-.55)/.25));return t*t*(3-2*t)};   // 55%에서 시작해 80%에 완전한 구면·계층 모습
+let fsh=0; // 초점 중심이 패널을 피해 왼쪽으로 옮겨간 정도(px)
+const NSV=()=>S.view==='node'?.66:1;   // 노드형은 카드가 없어 간격을 조금 좁힌다
+function proj(wx,wy,pf){
+  const k=(1+(pf||0))*NSV();const dx=(wx-cam.x)*cam.z*k,dy=(wy-cam.y)*cam.z*k;const R=Math.hypot(W,H)*.52;
+  const r=Math.hypot(dx,dy)/R;const s=1/(1+A*r*r);
+  return {x:W/2-fsh+dx*s,y:H/2+dy*s,s:s*cam.z,r,dx,dy,R};
+}
+/* 초점에서 멀수록 작게 — 위계 */
+const cardM=r=>1+DK*(.78+.27*Math.exp(-r*r/.6)-1);
+let _zp='';
+/* 겹침 순서는 카메라 거리가 아니라 계층 순서: 마이커리어(가운데) → 1단계 → 2단계 … 선택해도 이 순서를 지킨다 */
+function treeLv(id){let n=0,x=id;if(isMore(id))x=S.more[id].pid,n=1;while(x&&x!==S.center&&S.parent[x]&&n<12){x=S.parent[x];n++}return n}
+function draw(){
+  DK=depthK();A=DK*1.0;
+  if(S.showAll&&S.fitZ&&Math.abs(tgt.z-S.fitZ)>S.fitZ*.08){S.showAll=false;render();return}
+  // 축소해서 평면에 가까워지면(또는 전체 보기) 멀리 있는 카드도 내용을 전부 보여준다 — 죽은 우주처럼 보이지 않게
+  {const was=S.flat;if(cam.z<.6)S.flat=true;else if(cam.z>.7)S.flat=false;
+   if(was!==S.flat){S.zoomFull=S.flat;Object.keys(dimMemo).forEach(k=>delete dimMemo[k]);render();return}}
+  S.zoomFull=S.flat;   // 확대했을 때는 멀리 있는 카드를 아이콘으로 두고, 평면(축소)일 때만 전부 보여준다
+  // 타일 — 2D 이동·확대만 쓰고, 값이 바뀔 때만 DOM 에 쓴다(흐림·3D 회전 없음)
+  if(Math.hypot(cam.x-_lodCam.x,cam.y-_lodCam.y)>40)computeLod();
+  document.querySelectorAll('.tl').forEach(el=>{
+    const id=el.dataset.id,p0=S.pos[id];if(!p0)return;
+    const w=wposI(id),p=proj(w.x,w.y,depthF(id));
+    const off=(p.r>2.1||p.x<-300||p.x>W+300||p.y<-260||p.y>H+260);
+    if(off){if(el._off!==true){el.style.display='none';el._off=true}return}
+    if(el._off!==false){el.style.display='';el._off=false}
+    const fo=floatOff(id);const tf=`translate(${(p.x-CW/2+fo.x).toFixed(1)}px,${(p.y-CH/2+fo.y).toFixed(1)}px) scale(${(p.s*cardM(p.r)*szS(id)*(S.sel===id?1.03:1)).toFixed(3)})`;
+    if(el._tf!==tf){el.style.transform=tf;el._tf=tf}
+    const zi=2000-treeLv(id)*260-Math.round(Math.min(p.r,2)*100)+(S.sel===id?24:0)+(S.intro&&id===S.center?3000:0);   // 펼쳐지는 동안 마이커리어 카드가 맨 위
+    if(el._zi!==zi){el.style.zIndex=zi;el._zi=zi}
+    const inn=el.firstElementChild;
+    const focus=(S.sel===id||S.hover===id);
+    const dkf=S.showAll?1:1-DK*Math.min(.38,p.r*.75);
+    if(S.hl&&S.hlOwner!==S.sel)S.hl=null;
+    if(el.ownerDocument.body._spot!==!!S.spot){document.body.classList.toggle('spot',!!S.spot);document.body._spot=!!S.spot}
+    const inHl=!!(S.hl&&S.hl.has(id)),isOwn=!!(S.hl&&id===S.hlOwner);
+    if(el._hl!==inHl){el.classList.toggle('hl',inHl);el._hl=inHl}
+    const isPc=S.path.length>1&&S.path.includes(id);if(el._pc!==isPc){el.classList.toggle('pc',isPc);el._pc=isPc}
+    const isUx=!!(S.sel&&S.ux[S.sel]&&S.ux[S.sel].has(id))||!!(S.spot&&S.spot.ids.has(id));if(el._hl!==false&&!inHl){}if(el._ux!==isUx){el.classList.toggle('ux',isUx);el._ux=isUx}
+    const uxSet=S.sel&&S.ux[S.sel]&&S.ux[S.sel].size?S.ux[S.sel]:null;   // 지금 선택한 카드에서 펼친 노드 전부
+    let opv=focus?1:Math.min(distOp(id),dkf);
+    if(uxSet&&!uxSet.has(id)&&id!==S.sel&&!focus)opv=Math.min(opv,.6);
+    if(uxSet&&uxSet.has(id))opv=1;
+    if(S.spot&&!focus){const inS=id===S.spot.owner||S.spot.ids.has(id);opv=inS?1:Math.min(opv,.58)}
+    if(S.conn&&S.conn.has(id))opv=1;
+    if(S.view==='node'&&id===S.center)opv=1;   // 노드형 가운데 노드는 항상 가장 밝게
+    const op=opv.toFixed(2);
+    if(el._op!==op){inn.style.opacity=op;el._op=op}
+    const lod=lodOf(id);
+    if(S.lodMap[id]!==lod||el.dataset.lod===undefined){
+      S.lodMap[id]=lod;el.dataset.lod=lod;
+      const ed=effDims(id),cdEl=el.querySelector('.cd');
+      if(cdEl&&!cdEl.classList.contains('X')){cdEl.style.width=ed.w+'px';cdEl.style.height=ed.h+'px'}
+    }
+  });
+  drawGrid();
+  drawEdges();
+  const zp=Math.round(cam.z*100)+'%';if(zp!==_zp){$('#zp').textContent=zp;_zp=zp}
+}
+function edgeList(){
+  const ids=Object.keys(S.pos).filter(visible);const set=new Set(ids);const out=[];const seen=new Set();
+  ids.forEach(a=>{const p=S.parent[a];if(p&&!isMore(a)&&set.has(p)){seen.add([a,p].sort().join());out.push([p,a])}});
+  const fcs=new Set([S.sel,S.hover,S.hlOwner,S.spot&&S.spot.owner].filter(Boolean));
+  ids.filter(a=>!isMore(a)).forEach(a=>REL[a].forEach(([b,w])=>{if(w>=.97&&set.has(b)&&a<b&&(fcs.has(a)||fcs.has(b))&&!seen.has([a,b].join())){seen.add([a,b].join());out.push([a,b])}}));
+  for(let i=0;i+1<S.path.length;i++){const a=S.path[i],b=S.path[i+1];if(set.has(a)&&set.has(b))out.push([a,b,'path'])}
+  if(S.spot&&set.has(S.spot.owner))S.spot.ids.forEach(b=>{if(b!==S.spot.owner&&set.has(b)){const k=[S.spot.owner,b].sort().join();if(!seen.has(k)){seen.add(k);out.push([S.spot.owner,b])}}});
+  // 방금 펼친 노드는 전부 선으로 잇는다 — 무엇이 펼쳐졌는지 보이게
+  if(S.hl&&S.hlOwner&&set.has(S.hlOwner))S.hl.forEach(b=>{if(b!==S.hlOwner&&set.has(b)){const k=[S.hlOwner,b].sort().join();if(!seen.has(k)){seen.add(k);out.push([S.hlOwner,b])}}});
+  // 선택·호버한 카드는 연관도가 가장 높은 4개까지만 선으로 잇는다(전부 이으면 선이 뭉친다)
+  [S.sel,S.hover].forEach(h=>{if(h&&N[h]&&!isMore(h)&&set.has(h)&&REL[h])REL[h].filter(([b])=>b!==h&&set.has(b)&&!isMore(b)).sort((x,y)=>y[1]-x[1]).slice(0,4).forEach(([b])=>{if(b!==h&&set.has(b)&&!isMore(b)){const k=[h,b].sort().join();if(!seen.has(k)){seen.add(k);out.push([h,b])}}})});
+  Object.keys(S.more||{}).forEach(mid=>{if(S.pos[mid]&&S.pos[S.more[mid].pid]&&visible(mid))out.push([S.more[mid].pid,mid,'more'])});
+  return out;
+}
+/* 선은 수평·수직·45° 직선으로만 — 카드 변에서 곧게 나가 45°로 한 번 꺾어 높이 차를 메운다 */
+function orthoRoute(P,Q,h,sg,cr){
+  const rem=(h?Q.x-P.x:Q.y-P.y)*sg;                 // 진행 방향으로 남은 거리
+  const lat=h?Q.y-P.y:Q.x-P.x,al=Math.abs(lat),ls=lat>=0?1:-1;
+  const pt=(u,v)=>h?{x:P.x+sg*u,y:P.y+ls*v}:{x:P.x+ls*v,y:P.y+sg*u};
+  if(al<1.5)return [P,Q];
+  if(rem>=al+18){const a=(rem-al)/2;return [P,pt(a,0),pt(a+al,al),Q]}        // 직선 → 45° → 직선
+  const mid=Math.max(cr+4,Math.min(rem/2,rem-cr-4)),c=Math.max(2,Math.min(cr,al/2-1,mid-1)),d=rem>=mid?1:-1;  // 좁으면 90° 꺾임, 모서리는 45°로 깎음
+  return [P,pt(mid-c,0),pt(mid,c),pt(mid,al-c),pt(mid+d*c,al),Q];
+}
+function polySample(poly,n){
+  const L=[0];for(let i=1;i<poly.length;i++)L.push(L[i-1]+Math.hypot(poly[i].x-poly[i-1].x,poly[i].y-poly[i-1].y));
+  const T=L[L.length-1]||1,out=[];let j=1;
+  for(let i=0;i<=n;i++){const t=T*i/n;while(j<poly.length-1&&L[j]<t)j++;const s=(t-L[j-1])/((L[j]-L[j-1])||1);out.push({x:poly[j-1].x+(poly[j].x-poly[j-1].x)*s,y:poly[j-1].y+(poly[j].y-poly[j-1].y)*s})}
+  return out;
+}
+const bez=(P,c1,c2,Q,n)=>{const o=[];for(let i=0;i<=n;i++){const t=i/n,u=1-t;o.push({x:u*u*u*P.x+3*u*u*t*c1.x+3*u*t*t*c2.x+t*t*t*Q.x,y:u*u*u*P.y+3*u*u*t*c1.y+3*u*t*t*c2.y+t*t*t*Q.y})}return o};
+function hasHot(){return !!((S.hover&&!isMore(S.hover))||S.sel)}
+const cardOp=id=>{if(S.sel===id||S.hover===id)return 1;return Math.min(distOp(id),1-DK*.3)};
+function drawPorts(PO){gP.clearRect(0,0,W,H)}   // 포트(반원·점)는 그리지 않는다 — 선이 카드 가장자리에서 시작하고 끝난다
+/* 은하수처럼: 넓고 옅은 빛 번짐 위에 얇은 심선, 그리고 빛 알갱이가 천천히 흘러간다 */
+function milky(pts,P,Q,idx,now,bf,warm,w){
+  const col=warm?'255,226,170':'236,238,255';
+  const stroke=(lw,al)=>{const gr=gE.createLinearGradient(P.x,P.y,Q.x,Q.y);gr.addColorStop(0,`rgba(${col},0)`);gr.addColorStop(.16,`rgba(${col},1)`);gr.addColorStop(.84,`rgba(${col},1)`);gr.addColorStop(1,`rgba(${col},0)`);
+    gE.strokeStyle=gr;gE.lineWidth=lw;gE.lineCap='round';gE.globalAlpha=bf*al;gE.beginPath();pts.forEach((r,i)=>i?gE.lineTo(r.x,r.y):gE.moveTo(r.x,r.y));gE.stroke()};
+  stroke(w*5.5,.06);stroke(w*2.6,.12);stroke(w*1.1,.62);
+  // 흐르는 빛 알갱이
+  for(let k=0;k<4;k++){const t=((now*.07+k*.25+idx*.173)%1);const i=Math.min(pts.length-1,Math.floor(t*(pts.length-1)));const p=pts[i];
+    const fade=Math.sin(Math.PI*t);const gr=gE.createRadialGradient(p.x,p.y,0,p.x,p.y,w*5);gr.addColorStop(0,`rgba(${col},${.85*fade})`);gr.addColorStop(1,`rgba(${col},0)`);
+    gE.globalAlpha=bf;gE.fillStyle=gr;gE.beginPath();gE.arc(p.x,p.y,w*5,0,6.2832);gE.fill()}
+  gE.globalAlpha=1;
+}
+S.lines=true;try{S.lines=localStorage.getItem('hg_lines')!=='0'}catch(e){}
+
+/* ═════════ 지구본 격자 — 확대했을 때만 은은하게 나타나 구 형태(공간감)를 알려준다 ═════════ */
+const GS=165;   // 격자 간격(세계 좌표). 연결선도 이 선 위로 모여 달린다
+function drawGrid(){
+  gG.clearRect(0,0,W,H);
+  const a0=DK;if(a0<.02||S.lines===false&&false)return;
+  const k=NSV(),z=cam.z*k,R=Math.hypot(W,H)*.52,ext=1.9*R/z;   // 화면 반지름 1.9배까지만 그린다
+  const x0=Math.floor((cam.x-ext)/GS)*GS,x1=cam.x+ext,y0=Math.floor((cam.y-ext)/GS)*GS,y1=cam.y+ext;
+  const N=Math.max(60,Math.min(240,Math.round(ext*2*z/12)));
+  // 선 대신 격자의 교차점만 점으로 찍는다 — 연결선과 겹쳐 보이지 않으면서 구면의 공간감만 남긴다
+  gG.save();gG.fillStyle='rgba(205,212,255,1)';gG.globalAlpha=.7*a0;
+  gG.beginPath();
+  for(let x=Math.floor((cam.x-ext)/GW)*GW-GW/2;x<=cam.x+ext;x+=GW)for(let y=Math.floor((cam.y-ext)/GH)*GH-GH/2;y<=cam.y+ext;y+=GH){   // 점은 카드 칸의 꼭짓점(카드 사이 빈 곳)에 찍어, 카드에 가려지지 않게 한다
+
+    const p=proj(x,y,0);if(p.r>.8)continue;const rd=1.6*(1-p.r*.5);gG.moveTo(p.x+rd,p.y);gG.arc(p.x,p.y,rd,0,Math.PI*2)}
+  gG.fill();
+  // 가장자리로 갈수록 사라지게(지구본 둘레가 어두워지는 느낌)
+  gG.globalAlpha=1;gG.globalCompositeOperation='destination-in';
+  const cx=W/2-fsh,cy=H/2,gr=gG.createRadialGradient(cx,cy,R*.04,cx,cy,Math.max(10,R*.8/(1+DK*.64)));
+  gr.addColorStop(0,'rgba(0,0,0,.8)');gr.addColorStop(.6,'rgba(0,0,0,1)');gr.addColorStop(.97,'rgba(0,0,0,.6)');gr.addColorStop(1,'rgba(0,0,0,0)');
+  gG.fillStyle=gr;gG.fillRect(0,0,W,H);
+  gG.globalCompositeOperation='source-over';
+  gG.restore();
+}
+/* 연결선 경로: 격자선에 걸쳐 달리도록 중간 구간을 가까운 격자선에 맞춘다(같은 쪽으로 가는 선이 한 줄로 모여 복잡함이 줄어든다) */
+const GRID_ROUTE=false;   // true: 격자선을 따라 꺾이는 노선도식(선이 카드 뒤로 길게 지나가 오히려 복잡해 보여 끔)
+function routeW(wa,wb,a,b,kind){
+  if(!GRID_ROUTE){   // 별자리처럼 두 카드 사이를 잇는 아주 살짝 휜 선
+    const L=Math.hypot(wb.x-wa.x,wb.y-wa.y)||1,nx=-(wb.y-wa.y)/L,ny=(wb.x-wa.x)/L,hs=((hue(a)*31+hue(b)*17)%100)/100,cv=0;   // 모든 선을 곧게(제각각 휘면 어수선해 보임) — 곡면 투영으로 생기는 완만한 휨만 남긴다
+    
+    const cx=(wa.x+wb.x)/2+nx*cv,cy=(wa.y+wb.y)/2+ny*cv,n=Math.max(8,Math.ceil(L/22)),r=[];
+    for(let i=0;i<=n;i++){const t=i/n,u=1-t;r.push({x:u*u*wa.x+2*u*t*cx+t*t*wb.x,y:u*u*wa.y+2*u*t*cy+t*t*wb.y})}
+    return r}
+  const dx=wb.x-wa.x,dy=wb.y-wa.y;let pts;
+  if(Math.abs(dx)>=Math.abs(dy)){
+    const lo=Math.min(wa.x,wb.x),hi=Math.max(wa.x,wb.x);let m=Math.round((wa.x+wb.x)/2/GS)*GS;if(!(m>lo+34&&m<hi-34))m=(wa.x+wb.x)/2;
+    pts=[wa,{x:m,y:wa.y},{x:m,y:wb.y},wb]}
+  else{
+    const lo=Math.min(wa.y,wb.y),hi=Math.max(wa.y,wb.y);let m=Math.round((wa.y+wb.y)/2/GS)*GS;if(!(m>lo+34&&m<hi-34))m=(wa.y+wb.y)/2;
+    pts=[wa,{x:wa.x,y:m},{x:wb.x,y:m},wb]}
+  // 모서리를 둥글게
+  const out=[pts[0]];
+  for(let k=1;k<pts.length-1;k++){
+    const P0=pts[k-1],P1=pts[k],P2=pts[k+1],l1=Math.hypot(P0.x-P1.x,P0.y-P1.y),l2=Math.hypot(P2.x-P1.x,P2.y-P1.y),r=Math.min(46,l1/2,l2/2);
+    if(r<2){out.push(P1);continue}
+    const a={x:P1.x+(P0.x-P1.x)/l1*r,y:P1.y+(P0.y-P1.y)/l1*r},b={x:P1.x+(P2.x-P1.x)/l2*r,y:P1.y+(P2.y-P1.y)/l2*r};
+    for(let t=0;t<=1.001;t+=1/6){const u=1-t;out.push({x:u*u*a.x+2*u*t*P1.x+t*t*b.x,y:u*u*a.y+2*u*t*P1.y+t*t*b.y})}}
+  out.push(pts[pts.length-1]);
+  // 곡면에서 휘어 보이도록 촘촘히 나눈다
+  const res=[out[0]];for(let k=1;k<out.length;k++){const p=out[k-1],q=out[k],l=Math.hypot(q.x-p.x,q.y-p.y),n=Math.max(1,Math.ceil(l/22));for(let s=1;s<=n;s++)res.push({x:p.x+(q.x-p.x)*s/n,y:p.y+(q.y-p.y)*s/n})}
+  return res;
+}
+function drawEdges(){
+  if(S.lines===false){gE.clearRect(0,0,W,H);return}
+  gE.clearRect(0,0,W,H);const PO=[];const nowMs=performance.now();const hot=S.spot?S.spot.owner:(S.hover&&!isMore(S.hover)?S.hover:S.sel);const now=performance.now()/1000;
+  edgeList().forEach(([a,b,kind],idx)=>{
+    const wa=wposI(a),wb=wposI(b),pa=proj(wa.x,wa.y,depthF(a)),pb=proj(wb.x,wb.y,depthF(b)),da=effDims(a),db=effDims(b);
+    const sa=pa.s*cardM(pa.r)*szS(a)*(S.sel===a?1.03:1),sb=pb.s*cardM(pb.r)*szS(b)*(S.sel===b?1.03:1);
+    const hwa=da.w/2*sa,hwb=db.w/2*sb,hha=da.h/2*sa,hhb=db.h/2*sb;
+    const fa=floatOff(a),fb=floatOff(b);pa.x+=fa.x;pa.y+=fa.y;pb.x+=fb.x;pb.y+=fb.y;
+    if(S.intro){const t=performance.now()-S.intro.t0;if(t<Math.max(S.intro.at[a]??0,S.intro.at[b]??0)-120)return}
+    const on=kind!=='more'&&hot&&(S.spot?((a===S.spot.owner&&S.spot.ids.has(b))||(b===S.spot.owner&&S.spot.ids.has(a))):(a===hot||b===hot));   // 펼침·더보기 직후에는 새로 들어온 노드의 선만 밝게
+    // 카드가 나타나는 속도(0.3초)와 똑같이 선도 함께 나타난다 — 선이 먼저 뻗어 있지 않게
+    const bd=S.born[b]===undefined?1:Math.max(0,Math.min(1,(nowMs-S.born[b])/300)),bf=bd*bd*(3-2*bd);
+    // 선은 격자선을 따라 달린다: 세계 좌표에서 경로를 만들고, 한 점씩 곡면으로 투영해 지구본의 위·경도선처럼 휘어 보이게 한다
+    const wr=routeW(wa,wb,a,b,kind),pfa=depthF(a),pfb=depthF(b);
+    let sp=wr.map((q,i)=>{const t=i/(wr.length-1),pp=proj(q.x,q.y,pfa+(pfb-pfa)*t);return {x:pp.x+fa.x+(fb.x-fa.x)*t,y:pp.y+fa.y+(fb.y-fa.y)*t}});
+    const ins=(kind==='path'||on)?11:0;
+    const pawA=S.view==='node'&&S.sel===a,pawB=S.view==='node'&&S.sel===b;
+    const inA=q=>pawA?Math.hypot(q.x-pa.x,q.y-pa.y)<60*sa-ins*.5:(Math.abs(q.x-pa.x)<Math.max(2,hwa-ins)&&Math.abs(q.y-pa.y)<Math.max(2,hha-ins));
+    const inB=q=>pawB?Math.hypot(q.x-pb.x,q.y-pb.y)<60*sb-ins*.5:(Math.abs(q.x-pb.x)<Math.max(2,hwb-ins)&&Math.abs(q.y-pb.y)<Math.max(2,hhb-ins));
+    let i0=0,i1=sp.length-1;while(i0<i1&&inA(sp[i0]))i0++;while(i1>i0&&inB(sp[i1]))i1--;
+    i0=Math.max(0,i0-1);i1=Math.min(sp.length-1,i1+1);   // 카드 경계에 닿도록 한 점씩 안쪽 포함
+    if(i1-i0<2)return;
+    const pts=sp.slice(i0,i1+1),poly=pts;const P=pts[0],Q=pts[pts.length-1];
+    const qd=(c,p)=>Math.round(Math.atan2(p.y-c.y,p.x-c.x)/(Math.PI/2))*(Math.PI/2);
+    const outA=qd(pa,P),outB=qd(pb,Q);
+    if(kind==='path'){
+      gE.lineCap='round';gE.lineJoin='round';
+      gE.beginPath();pts.forEach((r,i)=>i?gE.lineTo(r.x,r.y):gE.moveTo(r.x,r.y));
+      gE.strokeStyle='#ffe9a8';gE.lineWidth=3;gE.globalAlpha=.1*bf;gE.stroke();   // 은은한 빛 번짐
+      gE.lineWidth=.95;gE.globalAlpha=.95*bf;gE.stroke();gE.globalAlpha=1;return}   // 점선 대신 실선 + 은은한 빛 번짐, 빛 알갱이가 이동 방향(지난 노드 → 다음 노드)으로 흐른다
+    const lv=kind==='more'?1:relLv(a,b);
+    // 기본: 머리카락처럼 가는 선
+    gE.setLineDash(kind==='more'?[3,6]:[]);
+    gE.lineJoin='round';gE.beginPath();poly.forEach((r,i)=>i?gE.lineTo(r.x,r.y):gE.moveTo(r.x,r.y));
+    {const gr=gE.createLinearGradient(P.x,P.y,Q.x,Q.y);gr.addColorStop(0,'rgba(190,190,196,0)');gr.addColorStop(.24,'rgba(190,190,196,1)');gr.addColorStop(.76,'rgba(190,190,196,1)');gr.addColorStop(1,'rgba(190,190,196,0)');gE.strokeStyle=gr}gE.lineWidth=kind==='more'?.55:[.32,.45,.62][lv];
+    gE.globalAlpha=bf*(on?0:(hot?(kind==='more'?.2:.04):(kind==='more'?.26:.17*[.75,1,1.25][lv])));if(!on)gE.stroke();gE.setLineDash([]);
+    // 연결된 선: 선 전체가 옅게 빛나고, 가장 밝은 부분이 아주 천천히 오간다(머리·꼬리·번짐 없음)
+    if(on){
+      const ph=.5+.62*Math.sin(now*.5+idx*1.3);
+      gE.strokeStyle='#ffffff';gE.lineWidth=[.45,.6,.85][lv];gE.lineCap='butt';
+      for(let i2=0;i2<pts.length-1;i2++){const t=(i2+.5)/(pts.length-1);
+        gE.globalAlpha=bf*(.34+.5*Math.exp(-Math.pow((t-ph)/.3,2)));
+        gE.beginPath();gE.moveTo(pts[i2].x,pts[i2].y);gE.lineTo(pts[i2+1].x,pts[i2+1].y);gE.stroke()}
+    }
+    // 포트 — 카드 가장자리에 안쪽으로 파인 반원(펀치 구멍). 카드 위 캔버스에 따로 그린다
+    if(kind!=='more'){
+            const gr=on?1.2:1,mul=on?1:(hot?.3:.9);
+      PO.push({p:P,a:outA+Math.PI,r:Math.max(2.6,Math.min(5,4.2*sa))*gr,c:COL[N[a].type],al:mul*cardOp(a)});
+      PO.push({p:Q,a:outB+Math.PI,r:Math.max(2.6,Math.min(5,4.2*sb))*gr,c:COL[N[b].type],al:mul*cardOp(b)});
+    }
+    gE.globalAlpha=1;
+  });
+  drawPorts(PO);
+}
+
+/* ═════════ 카메라 · 관성 ═════════ */
+let raf=0,dragging=false,dragged=false,pan=null;
+function kick(){if(!raf)raf=requestAnimationFrame(frame)}
+/* 화면 밖으로 날아가 아무것도 안 보이는 일을 막는다: 카메라를 노드가 있는 영역 안(+여유)에 가두고, 값이 깨지면 되돌린다 */
+let lostN=0;
+function guardCam(){
+  if(![tgt.x,tgt.y,tgt.z,cam.x,cam.y,cam.z].every(Number.isFinite)){fitNow();vel.x=vel.y=0;return}
+  const ids=Object.keys(S.pos).filter(i=>!isMore(i)&&visible(i));if(!ids.length)return;
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;ids.forEach(i=>{const w=wpos(i);x0=Math.min(x0,w.x);x1=Math.max(x1,w.x);y0=Math.min(y0,w.y);y1=Math.max(y1,w.y)});
+  const m=360;const cx=Math.max(x0-m,Math.min(x1+m,tgt.x)),cy=Math.max(y0-m,Math.min(y1+m,tgt.y));
+  if(cx!==tgt.x){tgt.x=cx;vel.x=0}if(cy!==tgt.y){tgt.y=cy;vel.y=0}
+  // 안전망: 화면에 카드가 하나도 안 걸리는 상태가 계속되면 전체 보기로 복귀
+  if(!dragging){let any=false;for(const i of ids){const w=wpos(i),p=proj(w.x,w.y,depthF(i));if(p.x>-80&&p.x<W+80&&p.y>-80&&p.y<H+80){any=true;break}}
+    lostN=any?0:lostN+1;if(lostN>25){lostN=0;fit(true);vel.x=vel.y=0}}
+}
+function frame(){
+  raf=0;
+  const k=dragging?.45:.14;
+  const fts=S.panel&&!mobile()?176:0;fsh+=(fts-fsh)*.16;
+  let nm=false;{const keys=new Set([...Object.keys(S.nt),...Object.keys(S.nc)]);keys.forEach(id=>{const t=S.nt[id]||{x:0,y:0},c=S.nc[id]||(S.nc[id]={x:0,y:0});c.x+=(t.x-c.x)*.2;c.y+=(t.y-c.y)*.2;if(Math.abs(t.x-c.x)>.4||Math.abs(t.y-c.y)>.4)nm=true;else{c.x=t.x;c.y=t.y;if(!S.nt[id])delete S.nc[id]}})}
+  guardCam();
+  S.sx+=(S.mx-S.sx)*.05;S.sy+=(S.my-S.sy)*.05;
+  cam.x+=(tgt.x-cam.x)*k;cam.y+=(tgt.y-cam.y)*k;cam.z+=(tgt.z-cam.z)*.14;
+  const gl=Math.abs(vel.x)>.03||Math.abs(vel.y)>.03;
+  if(!dragging&&gl){tgt.x+=vel.x;tgt.y+=vel.y;vel.x*=.93;vel.y*=.93}
+  draw();
+  if(S.intro&&performance.now()-S.intro.t0>S.intro.end){S.intro=null;document.body.classList.remove('intro')}
+  const moving=!!S.intro||Math.abs(S.mx-S.sx)>.002||Math.abs(S.my-S.sy)>.002||dragging||gl||nm||hasHot()||(performance.now()-S.lastBorn<420)||Math.abs((S.panel&&!mobile()?176:0)-fsh)>.4||Math.abs(tgt.x-cam.x)>.06||Math.abs(tgt.y-cam.y)>.06||Math.abs(tgt.z-cam.z)>.0006;
+  if(moving)raf=requestAnimationFrame(frame);
+}
+function focusNode(id,force){
+  const p=S.pos[id];if(!p)return;const w=wpos(id);
+  const mb=innerWidth<=760;
+  tgt.z=mb?.85:Math.max(tgt.z,.7);   // 카드를 눌렀을 때 너무 가까이 당기지 않는다vel.x=vel.y=0;
+  tgt.x=w.x;tgt.y=w.y+(mb&&S.panel?H*.25/tgt.z:0);kick();   // 모바일: 시트가 올라온 만큼 카드를 위로
+}
+function focusGroup(ids){
+  ids=ids.filter(i=>S.pos[i]&&visible(i));if(!ids.length)return;
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  // 카드의 실제 화면 크기(인기 배율·선택 확대 포함)와 여백을 더해, 가장자리 카드(특히 펼친 중심 노드)가 잘리지 않게 한다
+  ids.forEach(i=>{const w=wpos(i),d=dimOf(i),sc=i===S.sel?1.12:szB(i);x0=Math.min(x0,w.x-d.w*sc/2);x1=Math.max(x1,w.x+d.w*sc/2);y0=Math.min(y0,w.y-d.h*sc/2);y1=Math.max(y1,w.y+d.h*sc/2+(S.sel===i?64:0))});
+  x0-=80;x1+=80;y0-=70;y1+=70;
+  const mb=mobile();
+  const availW=mb?W-28:W-(S.panel?392:80)-80,availH=mb?(S.panel?H*.46-110:H-260):H-210;   // 모바일은 시트 위쪽 영역에 맞춘다
+  let z=Math.max(mb?.28:.5,Math.min(1.15,Math.min(availW/((x1-x0)*NSV()),availH/((y1-y0)*NSV()))*(mb?.72:.9)));
+  if(!mb&&(S.zk||1)>1)z=Math.min(2.2,z*S.zk);
+  vel.x=vel.y=0;tgt.z=z;tgt.x=(x0+x1)/2;tgt.y=(y0+y1)/2+(mb&&S.panel?H*.24/z:0);
+  kick();
+}
+/* 실제로 화면에 그려질 모습(곡면·시차·크기 변화 포함)을 계산해서, 모든 카드가 화면 안에 들어올 때까지 줌과 위치를 다듬는다 */
+function projRect(ids){
+  const sv={z:cam.z,x:cam.x,y:cam.y,f:fsh,dk:DK,a:A};
+  cam.z=tgt.z;cam.x=tgt.x;cam.y=tgt.y;fsh=(S.panel&&!mobile())?176:0;DK=depthK(tgt.z);A=DK;
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  ids.forEach(i=>{const w=wpos(i),d=dimOf(i),p=proj(w.x,w.y,depthF(i)),s=p.s*cardM(p.r)*(i===S.sel?1.1:szB(i));
+    x0=Math.min(x0,p.x-d.w*s/2);x1=Math.max(x1,p.x+d.w*s/2);y0=Math.min(y0,p.y-d.h*s/2);y1=Math.max(y1,p.y+d.h*s/2+(i===S.sel?60*s:0))});
+  cam.z=sv.z;cam.x=sv.x;cam.y=sv.y;fsh=sv.f;DK=sv.dk;A=sv.a;
+  return {x0,x1,y0,y1};
+}
+/* 실제로 화면에 그려진 카드의 위치를 읽어서, 가장자리·패널에 잘린 카드가 있으면 줌과 위치를 다시 맞춘다(곡면·시차 등 모든 효과 반영) */
+let _afT=0;
+function autoFrame(ids,pass){
+  clearTimeout(_afT);if(pass>3)return;const sel=S.sel;
+  _afT=setTimeout(()=>{
+    if(dragging||S.sel!==sel)return;
+    const mb=mobile(),box=stageBox();let L=box.left+(mb?12:28),Rr=box.left+W-(S.panel&&!mb?380:28),T=box.top+72,B=box.top+(mb?H*.5:H-96);
+    if((S.zk||1)>1){const ex=(Rr-L)*(S.zk-1)/2,ey=(B-T)*(S.zk-1)/2;L-=ex;Rr+=ex;T-=ey;B+=ey}
+    let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,n=0;
+    ids.forEach(i=>{const el=document.querySelector(`.tl[data-id="${i}"] .cd`);if(!el||el.parentElement.parentElement.style.display==='none')return;const r=el.getBoundingClientRect();if(!r.width)return;n++;x0=Math.min(x0,r.left);x1=Math.max(x1,r.right);y0=Math.min(y0,r.top);y1=Math.max(y1,r.bottom)});
+    if(!n)return;
+    const eW=x1-x0,eH=y1-y0,k=Math.min((Rr-L)/eW,(B-T)/eH);
+    const cx=(x0+x1)/2,cy=(y0+y1)/2,tx=(L+Rr)/2,ty=(T+B)/2;
+    const out=x0<L-1||x1>Rr+1||y0<T-1||y1>B+1;
+    if(out){if(k<1||(S.zk||1)>1)tgt.z=Math.min(2.2,Math.max(.45,tgt.z*k*.96));tgt.x+=(cx-tx)/Math.max(.3,cam.z);tgt.y+=(cy-ty)/Math.max(.3,cam.z);kick();autoFrame(ids,pass+1)}
+  },620);
+}
+function refineFrame(ids){
+  const mb=mobile();let L=mb?12:28,Rr=W-(S.panel&&!mb?380:28),T=72,B=H-(mb?H*.52:96);
+  if((S.zk||1)>1){const ex=(Rr-L)*(S.zk-1)/2,ey=(B-T)*(S.zk-1)/2;L-=ex;Rr+=ex;T-=ey;B+=ey}
+  for(let it=0;it<7;it++){
+    const r=projRect(ids),eW=r.x1-r.x0,eH=r.y1-r.y0,k=Math.min((Rr-L)/eW,(B-T)/eH);
+    if(k<1||(S.zk||1)>1)tgt.z=Math.min(2.2,Math.max(.45,tgt.z*k*.97));
+    const cx=(r.x0+r.x1)/2,cy=(r.y0+r.y1)/2,tx=(L+Rr)/2,ty=(T+B)/2;
+    tgt.x+=(cx-tx)/Math.max(.3,tgt.z)*.9;tgt.y+=(cy-ty)/Math.max(.3,tgt.z)*.9;
+  }
+}
+function fitNow(){fit(true);cam.x=tgt.x;cam.y=tgt.y;cam.z=tgt.z;kick()}
+function fit(anim){
+  if(anim===false){focusNode(S.sel||S.center,true);return}
+  const ids=Object.keys(S.pos).filter(visible);if(!ids.length)return;
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;ids.forEach(i=>{const w=wpos(i);x0=Math.min(x0,w.x);x1=Math.max(x1,w.x);y0=Math.min(y0,w.y);y1=Math.max(y1,w.y)});
+  const spanX=(x1-x0+CW)*NSV(),spanY=(y1-y0+CH)*NSV();
+  if(innerWidth<=760){const c=S.pos[S.center]?wpos(S.center):{x:(x0+x1)/2,y:(y0+y1)/2};tgt.z=Math.min(2.2,.62*(S.zk||1));vel.x=vel.y=0;tgt.x=c.x;tgt.y=c.y;S.fitZ=tgt.z;if(!S.showAll){S.showAll=true;render()}kick();return}   // 모바일: 전체를 욱여넣지 않고 중심 주변을 읽을 수 있는 크기로
+  tgt.z=Math.max(.3,Math.min(1.2,Math.min((W-120)/spanX,(H-190)/spanY)))*(S.zk||1);if(tgt.z>2.2)tgt.z=2.2;vel.x=vel.y=0;
+  tgt.x=(x0+x1)/2;tgt.y=(y0+y1)/2;S.fitZ=tgt.z;if(!S.showAll){S.showAll=true;render()}kick();
+}
+const stage=$('#stage');
+const stageBox=()=>stage.getBoundingClientRect();
+const ptrs=new Map();let pinch=null;
+stage.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:tgt.z};pan=null;dragging=false}});
+addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&ptrs.size>=2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y)||1;tgt.z=Math.max(.3,Math.min(2.2,pinch.z*d/pinch.d));vel.x=vel.y=0;dragged=true;kick()}});
+const _pe=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null};addEventListener('pointerup',_pe);addEventListener('pointercancel',_pe);
+stage.addEventListener('pointerdown',e=>{if(pinch)return;if(e.target.closest('.ft')||e.target.closest('.nav'))return;pan={x:e.clientX,y:e.clientY,tx:tgt.x,ty:tgt.y,lx:e.clientX,ly:e.clientY,moved:false,onTile:!!e.target.closest('.tl')};dragged=false;vel.x=vel.y=0});
+addEventListener('pointermove',e=>{if(!pan)return;const dx=e.clientX-pan.x,dy=e.clientY-pan.y;if(!pan.moved&&Math.hypot(dx,dy)<6)return;
+  pan.moved=true;dragged=true;dragging=true;stage.classList.add('drag');
+  const stepx=-(e.clientX-pan.lx)/cam.z,stepy=-(e.clientY-pan.ly)/cam.z;vel.x=vel.x*.5+stepx*.5;vel.y=vel.y*.5+stepy*.5;pan.lx=e.clientX;pan.ly=e.clientY;
+  tgt.x=pan.tx-dx/cam.z;tgt.y=pan.ty-dy/cam.z;kick()});
+addEventListener('pointerup',e=>{if(!pan)return;const p=pan;pan=null;dragging=false;stage.classList.remove('drag');
+  if(p.moved){setTimeout(()=>dragged=false,0);kick();return}
+  if(!p.onTile&&!isFrozen()&&!e.target.closest('.ft')&&!e.target.closest('.nav')){S.sel=null;S.spot=null;closePanel();render()}});
+/* 곡면 투영의 역: 화면에서 초점 중심으로부터의 거리 → 곡면 적용 전 거리 */
+function invDelta(ox,oy,A_){let dx=ox,dy=oy;const R=Math.hypot(W,H)*.52;for(let i=0;i<10;i++){const f=1+A_*((dx*dx+dy*dy)/(R*R));dx=ox*f;dy=oy*f}return {dx,dy}}
+stage.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||dragging)return;const r=stageBox();S.mx=Math.max(-1,Math.min(1,(e.clientX-r.left-r.width/2)/(r.width/2)));S.my=Math.max(-1,Math.min(1,(e.clientY-r.top-r.height/2)/(r.height/2)));kick()});
+stage.addEventListener('pointerleave',()=>{S.mx=0;S.my=0;kick()});
+stage.addEventListener('wheel',e=>{
+  e.preventDefault();
+  const r=stageBox();let ox=e.clientX-r.left-(W/2-fsh),oy=e.clientY-r.top-H/2;
+  {let best=1e9,pfN=0;Object.keys(S.pos).forEach(id=>{if(isMore(id)||!visible(id))return;const w=wpos(id),p=proj(w.x,w.y,depthF(id));const d=Math.hypot(p.x-(e.clientX-r.left),p.y-(e.clientY-r.top));if(d<best){best=d;pfN=depthF(id)}});ox/=(1+pfN);oy/=(1+pfN)}
+  // 지금(목표) 상태에서 커서 아래에 있는 세계 좌표
+  const A0=depthK(tgt.z),q0=invDelta(ox,oy,A0);const wx=tgt.x+q0.dx/tgt.z,wy=tgt.y+q0.dy/tgt.z;
+  const d=Math.max(-60,Math.min(60,e.deltaY));const nz=Math.max(.3,Math.min(2.2,tgt.z*Math.exp(-d*.0022)));
+  // 새 줌에서도 같은 지점이 커서 아래에 오도록 카메라 목표를 옮긴다
+  const q1=invDelta(ox,oy,depthK(nz));
+  vel.x=vel.y=0;tgt.z=nz;tgt.x=wx-q1.dx/nz;tgt.y=wy-q1.dy/nz;kick();
+},{passive:false});
+$('#tiles').addEventListener('pointerover',e=>{const t=e.target.closest('.tl');if(t&&!dragging&&!isMore(t.dataset.id))setHover(t.dataset.id)});
+$('#tiles').addEventListener('pointerout',e=>{if(e.target.closest('.tl')&&!e.relatedTarget?.closest?.('.tl'))setHover(null)});
+$('#tiles').addEventListener('click',e=>{if(dragged)return;const f=e.target.closest('[data-fan]'),t=e.target.closest('.tl');if(!t)return;
+  if(isMore(t.dataset.id)){showMore(t.dataset.id);return}if(f){expandDom(t.dataset.id,f.dataset.fan);return}select(t.dataset.id)});
+$('#zIn').onclick=()=>{tgt.z=Math.min(2.2,tgt.z*1.25);kick()};$('#zOut').onclick=()=>{tgt.z=Math.max(.3,tgt.z/1.25);kick()};
+$('#bFit').onclick=()=>fit(true);$('#bCenter').onclick=()=>focusNode(S.center,true);
+function rootReset(){build(S.root);closePanel();render();fitNow();banner('처음 중심으로 돌아왔어요')}
+$('#bRoot').onclick=rootReset;
+$('#bBack').onclick=()=>{if(S.hist.length){const p=S.hist.pop();build(p);closePanel();render();fitNow()}else if(window.parent!==window&&document.body.classList.contains('emb')&&!document.body.classList.contains('mini'))parent.postMessage({hu:1,t:'back'},'*');else banner('이전 중심이 없어요')};
+$('#bSearch').onclick=()=>{const sp=$('#sp');sp.classList.toggle('on');if(sp.classList.contains('on')){$('#q').focus();sugRender()}else $('#sug').classList.remove('on')};
+addEventListener('resize',resize);
+if(window.ResizeObserver)new ResizeObserver(()=>resize()).observe(document.getElementById('stage'));
+
+/* ═════════ 라이트패널 ═════════ */
+const mobile=()=>innerWidth<=760;
+const fmt=v=>Number.isInteger(+v.toFixed(1))?String(Math.round(v)):v.toFixed(1);
+function select(id){
+  const was=S.panel;S.sel=id;S.panel=true;if(S.spot&&S.spot.owner!==id&&!S.spot.ids.has(id))S.spot=null;S.showAll=false;pushPath(id);
+  render();openPanel();
+  focusNode(id,true);
+}
+function openPanel(){const lp=$('#lp');if(mobile()&&!lp.classList.contains('on'))lp.classList.add('snap1');{const gd=document.getElementById('lgc');if(!lp.classList.contains('on')&&gd&&!gd.classList.contains('closed')){gd.classList.add('closed');const gh=document.getElementById('lgHead');if(gh)gh.setAttribute('aria-expanded','false')}}   /* 상세 패널이 열릴 때 펼쳐진 가이드 박스가 패널을 덮지 않게 접는다(저장값은 건드리지 않음) */
+lp.classList.add('on');document.body.classList.toggle('sheet',mobile());document.body.classList.toggle('pnl',!mobile())}
+function closePanel(){S.panel=false;$('#lp').classList.remove('on','snap1','snap2');document.body.classList.remove('sheet','pnl')}
+$('#grab').addEventListener('click',()=>{if(mobile())$('#lp').classList.toggle('snap2')});
+function renderPanel(){
+  const id=S.sel;if(!id)return;const n=N[id],c=COL[n.type];
+  const mine=ME.pts[id];const my=S.login&&mine!=null;
+  let stats='',prog='',cta='',sub='',heart='';
+  if(n.type==='skill'){
+    stats=`<div><b>${n.cnt.toLocaleString()}명</b><span>스킬 보유자</span></div><div><b>${relCount(id,'content')}개</b><span>연관 콘텐츠</span></div><div><b>${n.avg} pt</b><span>전체 평균 포인트</span></div>`;
+    if(my){const top=n.avg*1.5,w=Math.min(100,mine/top*100),av=n.avg/top*100,diff=n.avg-mine;
+      const msg=diff>0?`평균까지 <b>${fmt(diff)} pt</b> 남음`:diff===0?'<b>평균 달성</b>':`평균 <b>+${fmt(-diff)} pt</b>`;
+      prog=`<div class="prog"><div class="t"><span>내 포인트 <b>${fmt(mine)} pt</b></span><span>${msg}</span></div><div class="bar"><i style="width:${w}%"></i><u style="left:${av}%"></u></div></div>`}
+    cta='스킬 상세 보기';
+    heart=`<button class="ib hrt ${S.liked.has(id)?'on':''}" id="heart" title="관심 스킬"><svg viewBox="0 0 24 24"><path d="M12 20s-7.500-4.600-9.300-9.300C1.500 7.400 3.600 4.500 6.700 4.500c2 0 3.500 1.100 5.300 3 1.800-1.900 3.300-3 5.300-3 3.100 0 5.200 2.900 4 6.200C19.500 15.400 12 20 12 20z"/></svg></button>`;
+  }else if(n.type==='career'){
+    stats=`<div><b>${n.cnt.toLocaleString()}명</b><span>커리어 보유자</span></div><div><b>${relCount(id,'skill')}개</b><span>연관 스킬</span></div><div><b>${relCount(id,'content')}개</b><span>연관 콘텐츠</span></div>`;
+    cta='커리어 상세 보기';if(S.login&&id===ME.myCareer)sub='<span class="myc">마이커리어</span>';
+  }else{
+    cta=!S.login?'학습하기':n.prod==='course'?'구매하기':n.prod==='member'?'멤버십 가입하기':'학습하기';
+    if(S.login&&n.prod==='owned'){prog=`<div class="prog"><div class="t"><span>학습 진행률</span><span><b>35%</b></span></div><div class="bar"><i style="width:35%;background:var(--content)"></i></div></div>`;cta='이어 학습하기'}
+    if(n.prod==='multi')sub='<span>2개 과정에 들어 있어요</span>';
+  }
+  const head=$('#lpHead');head.style.setProperty('--tint',c);
+  head.innerHTML=`<div class="hrow"><div class="ico">${tileHTML(n.type,46)}</div><div style="flex:1;min-width:0"><h2>${esc(n.name)}</h2>${sub?`<div class="sub">${sub}</div>`:''}</div>${heart}<button class="ib x" id="px" title="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>${stats?`<div class="stats">${stats}</div>`:''}${prog}<button class="cta-btn" id="ctaBtn">${cta}</button>`;
+  $('#px').onclick=closePanel;
+  const hr=head.querySelector('.hrow');hr.onmouseenter=()=>setHover(id);hr.onmouseleave=()=>setHover(null);
+  const h=$('#heart');if(h)h.onclick=()=>{if(!S.login){toast('로그인하면 관심 스킬로 저장해요');return}
+    if(S.liked.has(id)){S.liked.delete(id);toast('관심 스킬에서 뺐어요')}else{S.liked.add(id);toast('관심 스킬에 추가했어요')}renderPanel()};
+  $('#ctaBtn').onclick=()=>ctaGo(id);
+  const doms=['content','career','skill'];
+  $('#tabs').innerHTML=doms.map(d=>`<button data-d="${d}" class="${S.tab===d?'on':''}"><span class="dot d-${d}"></span>${T[d]}</button>`).join('');
+  $('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.d;renderPanel()});
+  renderList();
+}
+function renderList(){
+  const id=S.sel,d=S.tab;const all=relTo(id,d);const el=$('#list');
+  if(!all.length){el.innerHTML=`<div class="empty">연관 ${T[d]}이 아직 없어요</div>`;return}
+  const key=id+d;const more=S.showAll[key];const rows=more?all:all.slice(0,20);
+  el.innerHTML=rows.map(([i])=>{const n=N[i];let meta='';
+    if(n.type==='skill'){meta=`스킬 보유자 ${n.cnt.toLocaleString()}명`+(S.login&&ME.pts[i]!=null?' <span class="badge">내 스킬</span>':'')}
+    else if(n.type==='career'){meta=`커리어 보유자 ${n.cnt.toLocaleString()}명`+(N[id].type==='skill'?` · 평균 ${Math.round(n.cnt/80)} pt`:'')}
+    else{meta=n.prod==='multi'?'2개 과정에 들어 있어요':n.ct||'콘텐츠'}
+    return `<div class="li" data-i="${i}"><div class="th">${tileHTML(n.type,38)}</div><div class="tx"><div class="nm">${esc(n.name)}</div><div class="meta">${meta}</div></div><button class="more" data-more="${i}">상세</button></div>`}).join('')
+    +(!more&&all.length>20?`<button class="moreb" id="moreb">더보기 (${all.length-20})</button>`:'');
+  el.querySelectorAll('.li').forEach(li=>{
+    li.onmouseenter=()=>setHover(li.dataset.i);li.onmouseleave=()=>setHover(null);
+    li.onclick=e=>{if(e.target.dataset.more)return;recenter(li.dataset.i)};
+  });
+  el.querySelectorAll('[data-more]').forEach(b=>b.onclick=e=>{e.stopPropagation();detail(b.dataset.more)});
+  const mb=$('#moreb');if(mb)mb.onclick=()=>{S.showAll[key]=1;renderList()};
+}
+function recenter(id){S.hist.push(S.center);S.hover=null;build(id);S.fresh=new Set(Object.keys(S.pos));S.sel=id;S.panel=true;render();fit(false);renderPanel();burst();banner(`${N[id].name} 중심으로 다시 열었어요`)}
+
+function confirmM(title,sub,ok,fn){
+  $('#modal').innerHTML=`<h4>${title}</h4>${sub?`<p>${sub}</p>`:''}<div class="row"><button id="mNo">닫기</button><button class="p" id="mOk">${ok}</button></div>`;
+  $('#scrim').classList.add('on');$('#mNo').onclick=closeModal;$('#mOk').onclick=()=>{closeModal();fn()};
+}
+function closeModal(){$('#scrim').classList.remove('on')}
+$('#scrim').addEventListener('click',e=>{if(e.target.id==='scrim')closeModal()});
+function ctaGo(id){
+  const n=N[id];
+  if(n.type==='skill')return confirmM('이 스킬 상세로 이동할까요?','','이동',()=>toast('스킬 상세로 이동해요 (시안)'));
+  if(n.type==='career')return confirmM('이 커리어 상세로 이동할까요?','','이동',()=>toast('커리어 상세로 이동해요 (시안)'));
+  if(n.prod==='multi')return courseLayer(id);
+  confirmM(`'${esc(n.name)}' 학습을 진행할까요?`,'','확인',()=>toast('학습 화면으로 이동해요 (시안)'));
+}
+function detail(id){
+  const n=N[id];
+  if(n.type==='content'){if(n.prod==='multi')return courseLayer(id);toast('콘텐츠 상세로 이동해요 (시안)');return}
+  confirmM(n.type==='skill'?'이 스킬 상세로 이동할까요?':'이 커리어 상세로 이동할까요?','','이동',()=>toast('상세로 이동해요 (시안)'));
+}
+function courseLayer(id){
+  const n=N[id];
+  $('#modal').innerHTML=`<h4>${esc(n.name)}</h4><p>어느 과정으로 학습할까요?</p>`+n.courses.map(c=>`<div class="course"><div class="n">${c[0]}<small>학습 ${c[1].toLocaleString()}</small></div><button>${S.login?'구매하기':'학습하기'}</button></div>`).join('')+`<div class="row"><button id="mNo">닫기</button></div>`;
+  $('#scrim').classList.add('on');$('#mNo').onclick=closeModal;
+  $('#modal').querySelectorAll('.course button').forEach(b=>b.onclick=()=>{closeModal();toast('과정 상세로 이동해요 (시안)')});
+}
+
+/* 검색 */
+const q=$('#q'),sug=$('#sug');
+function sugRender(){
+  const v=q.value.trim().toLowerCase();$('#qx').style.display=v?'grid':'none';sug.classList.add('on');
+  if(!v){sug.innerHTML=`<h6>추천 검색어</h6><div class="chipsrow">${REC.map(r=>`<button data-r="${r}">${r}</button>`).join('')}</div>`;
+    sug.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{q.value=b.dataset.r;sugRender()});return}
+  let html='',any=false;
+  ['skill','content','career'].forEach(d=>{const m=IDS.filter(i=>N[i].type===d&&(N[i].name.toLowerCase().includes(v)||N[i].tags.includes(v)));
+    if(!m.length)return;any=true;
+    html+=`<h6><span>${T[d]}</span>${m.length>5?`<span>${m.length}+</span>`:''}</h6>`+m.slice(0,5).map(i=>`<button data-i="${i}"><span class="dot d-${d}"></span><span>${esc(N[i].name)}</span></button>`).join('')});
+  sug.innerHTML=any?html:'<div class="none">검색 결과가 없어요.</div>';
+  sug.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=b.dataset.i;sug.classList.remove('on');q.value='';$('#qx').style.display='none';
+    S.root=i;build(i);S.sel=i;S.panel=true;S.tab=N[i].type==='skill'?'content':'skill';render();fit(false);renderPanel();openPanel();burst();banner(`${N[i].name} 중심으로 열었어요`)});
+}
+q.addEventListener('focus',sugRender);q.addEventListener('input',sugRender);
+$('#qx').onclick=()=>{q.value='';sugRender();q.focus()};
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.spb')&&!e.target.closest('#bSearch'))sug.classList.remove('on')});
+
+function start(){
+  S.login=document.querySelector('#seg .on').dataset.v==='in';
+  S.root=S.login?ME.myCareer:FREQ.out[Math.floor(Math.random()*3)];
+  S.hist=[];build(S.root);S.fresh=new Set(Object.keys(S.pos));closePanel();resize();render();fitNow();
+}
+$('#seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b));start()});
+addEventListener('keydown',e=>{if(document.body.classList.contains('lock'))return;if(e.key==='Escape'&&!$('#scrim').classList.contains('on')){closePanel();S.sel=null;S.spot=null;render()}});
+const _lg=$('#lgc');try{if(localStorage.getItem('hg_lgc')==='0'){_lg.classList.add('closed');$('#lgHead').setAttribute('aria-expanded','false')}}catch(e){}
+try{if(localStorage.getItem('hg_lgc')===null&&innerHeight<820){_lg.classList.add('closed');$('#lgHead').setAttribute('aria-expanded','false')}}catch(e){if(innerHeight<820){_lg.classList.add('closed')}}   // 작은 화면에서는 가이드 박스를 처음부터 접어 둔다
+function syncZw(){const z=document.querySelector('.br .zm');if(z&&z.offsetWidth)_lg.style.setProperty('--zw',z.offsetWidth+'px')}
+syncZw();addEventListener('resize',syncZw);
+$('#lgHead').addEventListener('click',()=>{const c=_lg.classList.toggle('closed');$('#lgHead').setAttribute('aria-expanded',String(!c));try{localStorage.setItem('hg_lgc',c?'0':'1')}catch(e){}});
+function syncView(){document.body.classList.toggle('vnode',S.view==='node');document.querySelectorAll('#vseg button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.view))}
+syncView();
+$('#vseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.v===S.view)return;S.view=b.dataset.v;try{localStorage.setItem('hg_view',S.view)}catch(x){}syncView();Object.keys(S.lodMap).forEach(k=>delete S.lodMap[k]);S.intro=null;document.body.classList.remove('intro');render();kick()});
+const _bl=$('#bLines');
+function syncLines(){_bl.classList.toggle('off',!S.lines);_bl.classList.toggle('on',S.lines);_bl.title=S.lines?'연결선 숨기기':'연결선 보기'}
+syncLines();
+_bl.addEventListener('click',()=>{S.lines=!S.lines;try{localStorage.setItem('hg_lines',S.lines?'1':'0')}catch(e){}syncLines();banner(S.lines?'연결선을 보여줘요':'연결선을 숨겼어요');kick()});
+start();
+
+/* ── HU 래퍼 연동 (임베드될 때만 동작 · 원본 로직은 그대로) ── */
+(function(){
+  if(parent===window)return;
+  document.body.classList.add('emb');
+  const MINI=/[?&]mini=1/.test(location.search);
+  if(/[?&]flat=1/.test(location.search))window.__FLAT=true;
+  openPanel=function(){};
+  if(MINI){document.body.classList.add('mini');}
+  function applyViewer(compact){document.body.classList.add('viewer');document.body.classList.toggle('wide',!!compact);
+      const WIDE=!!compact,WL=[[-2,-1],[0,-1],[2,-1],[-2,1],[0,1],[2,1]];const top=(REL[S.center]||[]).slice(0,WIDE?6:10).map(x=>x[0]);window.__TOP=new Set(top);Object.assign(S.legend,{skill:1,content:1,career:1});
+      /* 중심 둘레에 10개를 고르게 둘러 배치(보기 전용) */
+      const c=S.pos[S.center];if(c){top.forEach((id,k)=>{const p=S.pos[id];if(!p)return;const an=k/top.length*Math.PI*2-Math.PI/2;if(WIDE){const L=WL[k];p.i=c.i+L[0];p.j=c.j+L[1]}else{p.i=c.i+Math.round(Math.cos(an)*3.4);p.j=c.j+Math.round(Math.sin(an)*2.5)}});if(S.off)Object.keys(S.off).forEach(k=>delete S.off[k])}
+      S.panel=false;S.sel=null;render();fitViewer()}
+  function fitViewer(){
+    const ids=Object.keys(S.pos).filter(visible);if(!ids.length)return;
+    let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;ids.forEach(i=>{const w=wpos(i);x0=Math.min(x0,w.x);x1=Math.max(x1,w.x);y0=Math.min(y0,w.y);y1=Math.max(y1,w.y)});
+    const cc=S.pos[S.center]?wpos(S.center):{x:(x0+x1)/2,y:(y0+y1)/2};const hx=Math.max(cc.x-x0,x1-cc.x),hy=Math.max(cc.y-y0,y1-cc.y);
+    const mul=document.body.classList.contains('wide')?1.4:1;const spanX=(hx*2+CW*mul)*NSV(),spanY=(hy*2+CH*mul)*NSV();
+    const z=Math.max(.2,Math.min(1.2,Math.min((W-90)/spanX,(H-30)/spanY)));
+    tgt.z=z;vel.x=vel.y=0;tgt.x=cc.x;tgt.y=cc.y;S.fitZ=z;cam.x=tgt.x;cam.y=tgt.y;cam.z=z;if(!S.showAll){S.showAll=true;render()}kick();
+  }
+  const post=m=>parent.postMessage(Object.assign({hu:1},m),'*');
+  let Q=false;
+  const _sel=select;select=function(id){_sel(id);post({t:'sel',id:id,path:S.path.slice(),quiet:Q})};
+  const _rec=recenter;recenter=function(id){_rec(id);post({t:'sel',id:id,path:S.path.slice(),quiet:Q})};
+  addEventListener('message',e=>{const m=e.data;if(!m||!m.hu)return;
+    if(m.t==='focus'){if(!N[m.id])return;S.login=true;Q=!!m.quiet;if(S.pos[m.id])select(m.id);else recenter(m.id);Q=false;if(MINI&&S.view!=='node'){const nb=document.querySelector('#vseg [data-v="node"]');nb&&nb.click()}}
+    if(m.t==='pts'){Object.assign(ME.pts,m.pts);render()}
+    if(m.t==='viewer')applyViewer(!!m.compact);
+    if(m.t==='legend'){Object.assign(S.legend,m.legend);document.body.classList.toggle('mini-skill',!m.legend.content&&!m.legend.career);render();fit(false)}
+    if(m.t==='gain'){ME.pts[m.id]=(ME.pts[m.id]||0)+m.v;render();if(S.sel===m.id)renderPanel();flashIds([m.id]);banner(N[m.id].name+' 별이 켜졌어요')}
+    if(m.t==='career'){ME.myCareer=m.id;start()}
+    if(m.t==='hello')post({t:'ready'});
+    if(m.t==='band')PAGE_SC=!!m.v;
+    if(m.t==='recenter'){if(N[m.id]){S.login=true;Q=!!m.quiet;recenter(m.id);Q=false;if(m.viewer)applyViewer(!!m.compact)}}
+    if(m.t==='active')ACTIVE=!!m.v;
+    if(m.t==='zk'){S.zk=m.k||1;document.body.classList.toggle('hbig',S.zk>1);if(S.pos&&S.center&&S.pos[S.center])fitNow()}
+    if(m.t==='zoomc'){const c=S.pos[S.center]?wpos(S.center):null;if(c){tgt.x=c.x;tgt.y=c.y}tgt.z=Math.max(.3,Math.min(2.2,tgt.z*(m.k||1.4)));vel.x=vel.y=0;kick()}
+    if(m.t==='fit'){if(document.body.classList.contains('viewer'))fitViewer();else fitNow()}
+    if(m.t==='view'){if(S.view!==m.v){const vb=document.querySelector('#vseg [data-v="'+m.v+'"]');vb&&vb.click()}}
+    if(m.t==='tags'){HUT=m.tags||{};applyTags()}
+    if(m.t==='hist0'){S.hist=[]}
+    if(m.t==='days'){HUD=m.days||{};applyDays()}
+  });
+  let PAGE_SC=false,ACTIVE=false;
+  addEventListener('pointerdown',()=>{if(!ACTIVE){ACTIVE=true;post({t:'act'})}},true);
+  document.addEventListener('mouseleave',()=>{ACTIVE=false});
+  addEventListener('wheel',e=>{
+    if(e.ctrlKey||e.metaKey)return;
+    if(e.target.closest&&e.target.closest('.lp,.spb,.modal'))return;
+    /* 원래는 휠이 곧 확대/축소. 홈이 접힌 띠(band) 상태이거나 작은 갤럭시일 때만 페이지 스크롤로 넘긴다 */
+    const toPage=MINI||!ACTIVE;
+    if(toPage){e.stopImmediatePropagation();e.preventDefault();post({t:'wheel',dy:e.deltaY})}
+  },{capture:true,passive:false});
+  /* 노드 표시: 신규·추천·급상승 콘텐츠에 표식을 붙인다(없어지거나 다시 그려져도 주기적으로 맞춘다) */
+  let HUT={};const KIND={'NEW':'new','추천':'rec','급상승':'hot','인기':'hot'};
+  function applyTags(){document.querySelectorAll('.tl[data-id]').forEach(el=>{const t=HUT[el.dataset.id]||'';if((el.dataset.hu||'')===t)return;
+    if(t){el.dataset.hu=t;el.dataset.huk=KIND[t]||(t[0]==='+'?'gain':'new');el.style.setProperty('--hu','"'+t+'"')}else{delete el.dataset.hu;delete el.dataset.huk;el.style.removeProperty('--hu')}})}
+  let HUD={};
+  function applyDays(){document.querySelectorAll('.tl.skill[data-id]').forEach(el=>{const id=el.dataset.id,d=HUD[id],has=ME.pts&&ME.pts[id]>0;let k='';if(has&&d!=null)k=d<=3?'rvon':d<=8?'rvfade':'rvstale';
+    ['rvon','rvfade','rvstale'].forEach(c=>{if(c!==k)el.classList.remove(c)});if(k&&!el.classList.contains(k))el.classList.add(k);
+    const lab=k==='rvstale'?d+'일째':'';if((el.dataset.rvd||'')!==lab){if(lab)el.dataset.rvd=lab;else delete el.dataset.rvd}})}
+  if(!MINI)setInterval(applyDays,350);
+  if(!MINI)setInterval(applyTags,350);
+  post({t:'ready'});
+})();
+</script>
+</body>
+</html>
